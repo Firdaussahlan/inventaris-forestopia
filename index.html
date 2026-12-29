@@ -1596,57 +1596,72 @@ function normalizePhotoUrl(val) {
       }, delayMs);
     }
 
-    async function pullFromCloud(silent = false, showOverlay = false) {
-      if (!API_URL || API_URL.includes('ISI_')) return;
-      try {
-        if (showOverlay) setOnlineOverlay(true, 'Menghubungkan ke server Forestopia...');
-        if (!silent) updateCloudBadge('sync', 'Memuat...');
-        const res = await fetch(`${API_URL}?action=getAll&_t=${Date.now()}`);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        if (!data || data.status !== 'ok') throw new Error(data?.message || 'Respon tidak valid');
+async function pullFromCloud(silent = false, showOverlay = false) {
+  if (!API_URL || API_URL.includes('ISI_')) {
+    updateCloudBadge('err', 'API Belum Diisi');
+    showToast('API_URL belum dikonfigurasi.', 'error');
+    return;
+  }
+  try {
+    if (showOverlay) setOnlineOverlay(true, 'Menghubungkan ke server Forestopia...');
+    if (!silent) updateCloudBadge('sync', 'Memuat...');
 
-        const cloudItems = Array.isArray(data.items) ? data.items : [];
-        const cloudHistory = Array.isArray(data.history) ? data.history : [];
-        const cloudSurat = Array.isArray(data.surat) ? data.surat : [];
+    const res = await fetch(`${API_URL}?action=getAll&_t=${Date.now()}`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
 
-		// Full online: gunakan data dari Google Sheets + sinkronisasi foto
-        const cloudOwnerSig = normalizePhotoUrl(data.ownerSignature || '');
-        if (cloudOwnerSig) {
-          try { localStorage.setItem(STORAGE_OWNER_SIG, cloudOwnerSig); } catch (e) {}
-        }
-        items = cloudItems.map(r => {
-          const row = normalizeSheetRow(r, ['stokBaik', 'stokRusak']);
-          row.photo = normalizePhotoUrl(row.photo) || DEFAULT_ITEM_PHOTO;
-          return row;
-        });
-        appHistory = cloudHistory.map(r => {
-          const row = normalizeSheetRow(r, ['createdAt', 'qty', 'cancelledAt'], ['cancelled']);
-          row.photo = normalizePhotoUrl(row.photo);
-          return row;
-        });
-        suratList = cloudSurat.map(r => {
-          const row = normalizeSheetRow(r, ['qty', 'totalNum', 'months']);
-          row.ownerSignature = normalizePhotoUrl(row.ownerSignature) || cloudOwnerSig || normalizePhotoUrl(localStorage.getItem(STORAGE_OWNER_SIG) || '');
-          return row;
-        });
-
-        updateKPIs();
-        renderInventory();
-        renderHistory();
-        renderSuratList();
-        refreshSuratBadges();
-        populateItemSelect();
-        updateCloudBadge('ok', 'Online');
-        if (!silent) showToast('Data berhasil dimuat dari Google Sheets.', 'success');
-      } catch (err) {
-        console.warn('Pull cloud error:', err);
-        updateCloudBadge('err', 'Offline / Gagal');
-        showToast('Gagal terhubung ke Google Sheets. Pastikan koneksi internet aktif.', 'error');
-      } finally {
-        if (showOverlay) setOnlineOverlay(false);
-      }
+    const text = await res.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch (parseErr) {
+      console.error('Respon bukan JSON dari GAS:', text.slice(0, 300));
+      throw new Error('Respon server bukan JSON (cek Deploy / Access: Anyone)');
     }
+
+    if (!data || data.status !== 'ok') {
+      throw new Error(data?.message || 'Respon status tidak ok');
+    }
+
+    const cloudItems = Array.isArray(data.items) ? data.items : [];
+    const cloudHistory = Array.isArray(data.history) ? data.history : [];
+    const cloudSurat = Array.isArray(data.surat) ? data.surat : [];
+
+    const cloudOwnerSig = normalizePhotoUrl(data.ownerSignature || '');
+    if (cloudOwnerSig) {
+      try { localStorage.setItem(STORAGE_OWNER_SIG, cloudOwnerSig); } catch (e) {}
+    }
+    items = cloudItems.map(r => {
+      const row = normalizeSheetRow(r, ['stokBaik', 'stokRusak']);
+      row.photo = normalizePhotoUrl(row.photo) || DEFAULT_ITEM_PHOTO;
+      return row;
+    });
+    appHistory = cloudHistory.map(r => {
+      const row = normalizeSheetRow(r, ['createdAt', 'qty', 'cancelledAt'], ['cancelled']);
+      row.photo = normalizePhotoUrl(row.photo);
+      return row;
+    });
+    suratList = cloudSurat.map(r => {
+      const row = normalizeSheetRow(r, ['qty', 'totalNum', 'months']);
+      row.ownerSignature = normalizePhotoUrl(row.ownerSignature) || cloudOwnerSig || normalizePhotoUrl(localStorage.getItem(STORAGE_OWNER_SIG) || '');
+      return row;
+    });
+
+    updateKPIs();
+    renderInventory();
+    renderHistory();
+    renderSuratList();
+    refreshSuratBadges();
+    populateItemSelect();
+    updateCloudBadge('ok', 'Online');
+    if (!silent) showToast('Data berhasil dimuat dari Google Sheets.', 'success');
+  } catch (err) {
+    console.warn('Pull cloud error:', err);
+    updateCloudBadge('err', 'Offline / Gagal');
+    showToast('Gagal online: ' + (err?.message || 'Cek koneksi/GAS'), 'error');
+  } finally {
+    if (showOverlay) setOnlineOverlay(false);
+  }
+}
 
     const STORAGE_ITEMS = 'forestopia_items';
     const STORAGE_HISTORY = 'forestopia_history';
