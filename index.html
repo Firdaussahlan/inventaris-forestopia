@@ -342,8 +342,9 @@
         </div>
       </form>
 
-      <form id="input-mode-new" onsubmit="submitInlineNewItem(event)" class="hidden bg-white rounded-3xl border border-slate-200 p-4 md:p-5 shadow-sm">
+<form id="input-mode-new" onsubmit="submitInlineNewItem(event)" class="hidden bg-white rounded-3xl border border-slate-200 p-4 md:p-5 shadow-sm">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6 items-start">
+          <!-- Kolom Kiri -->
           <div class="space-y-3">
             <div class="grid grid-cols-2 gap-2.5">
               <div>
@@ -382,15 +383,58 @@
                 </select>
               </div>
             </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Tanggal Masuk *</label>
+                <input id="new-item-date" type="date" onchange="refreshNewItemDocNo()" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-[11px] font-bold text-slate-600">No. Surat (Otomatis)</label>
+                  <button type="button" onclick="refreshNewItemDocNo()" class="text-[10px] font-bold text-forest hover:underline">Reset</button>
+                </div>
+                <input id="new-item-docno" type="text" placeholder="SJ-IN/FOR/..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold text-forest uppercase" />
+              </div>
+            </div>
           </div>
 
+          <!-- Kolom Kanan -->
           <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-[11px] font-bold text-slate-600">Nama Petugas *</label>
+                  <button type="button" onclick="openTextZoomModal('new-item-staff', 'Nama Petugas')" class="text-[10px] font-bold text-forest hover:underline">Perbesar</button>
+                </div>
+                <input id="new-item-staff" type="text" required placeholder="Nama lengkap" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Pengirim / Supplier</label>
+                <input id="new-item-party" type="text" placeholder="Nama / Toko / Unit" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-[11px] font-bold text-slate-600">Lokasi</label>
+                  <button type="button" onclick="openTextZoomModal('new-item-location', 'Lokasi')" class="text-[10px] font-bold text-forest hover:underline">Perbesar</button>
+                </div>
+                <input id="new-item-location" type="text" placeholder="Mis: Bar Utama Forestopia" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">No. PO / Referensi</label>
+                <input id="new-item-refno" type="text" placeholder="Opsional..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium" />
+              </div>
+            </div>
+
             <div>
               <div class="flex items-center justify-between mb-1">
-                <label class="block text-[11px] font-bold text-slate-600">Lokasi</label>
-                <button type="button" onclick="openTextZoomModal('new-item-location', 'Lokasi')" class="text-[10px] font-bold text-forest hover:underline">Perbesar</button>
+                <label class="block text-[11px] font-bold text-slate-600">Keterangan</label>
+                <button type="button" onclick="openTextZoomModal('new-item-note', 'Keterangan')" class="text-[10px] font-bold text-forest hover:underline">Perbesar</button>
               </div>
-              <input id="new-item-location" type="text" placeholder="Mis: Bar Utama Forestopia" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs" />
+              <input id="new-item-note" type="text" placeholder="Catatan barang baru (opsional)..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs" />
             </div>
 
             <div>
@@ -406,7 +450,7 @@
               <img id="new-item-photo-preview" src="" alt="Preview Produk" class="hidden mt-2 w-16 h-16 rounded-xl object-cover border border-slate-200" />
             </div>
 
-            <button type="submit" class="w-full bg-forest hover:bg-forestMid text-white text-xs font-bold py-3 rounded-xl shadow-sm">Simpan Barang Baru</button>
+            <button type="submit" class="w-full bg-forest hover:bg-forestMid text-white text-xs font-bold py-3 rounded-xl shadow-sm">Simpan Barang Baru &amp; Buat Surat</button>
           </div>
         </div>
       </form>
@@ -1712,7 +1756,11 @@ function normalizePhotoUrl(val) {
       const dEl = document.getElementById('tx-date');
       if (el) el.value = generateDocNo(formTxType, dEl?.value || getTodayISO());
     }
-
+	function refreshNewItemDocNo() {
+      const el = document.getElementById('new-item-docno');
+      const dEl = document.getElementById('new-item-date');
+      if (el) el.value = generateDocNo('MASUK', dEl?.value || getTodayISO());
+    }
     let items = [];
     let appHistory = [];
     let currentCategory = 'SEMUA';
@@ -1811,7 +1859,13 @@ function normalizePhotoUrl(val) {
       document.getElementById('btn-mode-tx').className = 'py-2 rounded-xl text-xs font-bold ' + (isTx ? 'bg-forest text-white' : 'text-slate-600');
       document.getElementById('btn-mode-new').className = 'py-2 rounded-xl text-xs font-bold ' + (!isTx ? 'bg-forest text-white' : 'text-slate-600');
       if (isTx) populateItemSelect();
-      else updateAutoCodePreview();
+      if (isTx) populateItemSelect();
+      else {
+        updateAutoCodePreview();
+        const dEl = document.getElementById('new-item-date');
+        if (dEl && !dEl.value) dEl.value = getTodayISO();
+        refreshNewItemDocNo();
+      }
     }
 
     let txDropdownOpen = false;
@@ -2270,15 +2324,60 @@ function normalizePhotoUrl(val) {
       const stokBaik = Math.max(0, parseInt(document.getElementById('new-item-qty').value, 10) || 0);
       const satuan = document.getElementById('new-item-unit').value;
       const lokasi = document.getElementById('new-item-location').value.trim();
-      if (!code || !name) return;
-      if (items.some(i => i.code.toUpperCase() === code)) { showToast('Kode barang sudah ada.', 'error'); return; }
-      items.unshift({ id: 'i-' + Date.now(), code, name, category, satuan, stokBaik, stokRusak: 0, lokasi, photo: newItemPhotoData || DEFAULT_ITEM_PHOTO });
-      saveData();
-      updateKPIs(); renderInventory(); e.target.reset(); removeItemPhoto('new'); updateAutoCodePreview();
-      switchTab('stok');
-      showToast('Barang baru ditambahkan.', 'success');
-    }
+      const date = document.getElementById('new-item-date')?.value || getTodayISO();
+      const staff = (document.getElementById('new-item-staff')?.value || '').trim();
+      const party = (document.getElementById('new-item-party')?.value || '').trim();
+      const refNo = (document.getElementById('new-item-refno')?.value || '').trim();
+      const note = (document.getElementById('new-item-note')?.value || '').trim() || 'Pendaftaran barang baru';
+      const docNo = (document.getElementById('new-item-docno')?.value || '').trim().toUpperCase() || generateDocNo('MASUK', date);
 
+      if (!code || !name || !staff) {
+        showToast('Kode, nama barang, dan petugas wajib diisi.', 'error');
+        return;
+      }
+      if (items.some(i => i.code.toUpperCase() === code)) {
+        showToast('Kode barang sudah ada.', 'error');
+        return;
+      }
+
+      const itemId = 'i-' + Date.now();
+      const photo = newItemPhotoData || DEFAULT_ITEM_PHOTO;
+      items.unshift({ id: itemId, code, name, category, satuan, stokBaik, stokRusak: 0, lokasi, photo });
+
+      const newTx = {
+        id: 'h-' + (Date.now() + 1),
+        docNo,
+        party: party || lokasi,
+        refNo,
+        createdAt: parseDateToMs(date),
+        date,
+        type: 'MASUK',
+        itemId,
+        itemCode: code,
+        itemName: name,
+        category,
+        qty: stokBaik,
+        satuan,
+        staff,
+        serviceability: '',
+        repairStatus: '',
+        note,
+        photo: newItemPhotoData
+      };
+      appHistory.unshift(newTx);
+
+      saveData();
+      updateKPIs();
+      renderInventory();
+      renderHistory();
+      e.target.reset();
+      removeItemPhoto('new');
+      const dEl = document.getElementById('new-item-date');
+      if (dEl) dEl.value = getTodayISO();
+      updateAutoCodePreview();
+      refreshNewItemDocNo();
+      openTxSuccessModal(newTx);
+    }
     function renderDetailHistory(itemId) {
       const box = document.getElementById('detail-history-list');
       const countEl = document.getElementById('detail-history-count');
@@ -3786,6 +3885,9 @@ function normalizePhotoUrl(val) {
       updateAutoCodePreview();
       document.getElementById('tx-date').value = getTodayISO();
       refreshTxDocNo();
+		const newDateEl = document.getElementById('new-item-date');
+      if (newDateEl) newDateEl.value = getTodayISO();
+      refreshNewItemDocNo();
       loadSuratData();
       const today = getTodayISO();
       ['fpb-date', 'fph-date', 'fct-date', 'fct-start', 'fct-end'].forEach(id => {
