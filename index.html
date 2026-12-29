@@ -1596,72 +1596,57 @@ function normalizePhotoUrl(val) {
       }, delayMs);
     }
 
-async function pullFromCloud(silent = false, showOverlay = false) {
-  if (!API_URL || API_URL.includes('ISI_')) {
-    updateCloudBadge('err', 'API Belum Diisi');
-    showToast('API_URL belum dikonfigurasi.', 'error');
-    return;
-  }
-  try {
-    if (showOverlay) setOnlineOverlay(true, 'Menghubungkan ke server Forestopia...');
-    if (!silent) updateCloudBadge('sync', 'Memuat...');
+    async function pullFromCloud(silent = false, showOverlay = false) {
+      if (!API_URL || API_URL.includes('ISI_')) return;
+      try {
+        if (showOverlay) setOnlineOverlay(true, 'Menghubungkan ke server Forestopia...');
+        if (!silent) updateCloudBadge('sync', 'Memuat...');
+        const res = await fetch(`${API_URL}?action=getAll&_t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!data || data.status !== 'ok') throw new Error(data?.message || 'Respon tidak valid');
 
-    const res = await fetch(`${API_URL}?action=getAll&_t=${Date.now()}`);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
+        const cloudItems = Array.isArray(data.items) ? data.items : [];
+        const cloudHistory = Array.isArray(data.history) ? data.history : [];
+        const cloudSurat = Array.isArray(data.surat) ? data.surat : [];
 
-    const text = await res.text();
-    let data;
-    try {
-      data = JSON.parse(text);
-    } catch (parseErr) {
-      console.error('Respon bukan JSON dari GAS:', text.slice(0, 300));
-      throw new Error('Respon server bukan JSON (cek Deploy / Access: Anyone)');
+		// Full online: gunakan data dari Google Sheets + sinkronisasi foto
+        const cloudOwnerSig = normalizePhotoUrl(data.ownerSignature || '');
+        if (cloudOwnerSig) {
+          try { localStorage.setItem(STORAGE_OWNER_SIG, cloudOwnerSig); } catch (e) {}
+        }
+        items = cloudItems.map(r => {
+          const row = normalizeSheetRow(r, ['stokBaik', 'stokRusak']);
+          row.photo = normalizePhotoUrl(row.photo) || DEFAULT_ITEM_PHOTO;
+          return row;
+        });
+        appHistory = cloudHistory.map(r => {
+          const row = normalizeSheetRow(r, ['createdAt', 'qty', 'cancelledAt'], ['cancelled']);
+          row.photo = normalizePhotoUrl(row.photo);
+          return row;
+        });
+        suratList = cloudSurat.map(r => {
+          const row = normalizeSheetRow(r, ['qty', 'totalNum', 'months']);
+          row.ownerSignature = normalizePhotoUrl(row.ownerSignature) || cloudOwnerSig || normalizePhotoUrl(localStorage.getItem(STORAGE_OWNER_SIG) || '');
+          return row;
+        });
+
+        updateKPIs();
+        renderInventory();
+        renderHistory();
+        renderSuratList();
+        refreshSuratBadges();
+        populateItemSelect();
+        updateCloudBadge('ok', 'Online');
+        if (!silent) showToast('Data berhasil dimuat dari Google Sheets.', 'success');
+      } catch (err) {
+        console.warn('Pull cloud error:', err);
+        updateCloudBadge('err', 'Offline / Gagal');
+        showToast('Gagal terhubung ke Google Sheets. Pastikan koneksi internet aktif.', 'error');
+      } finally {
+        if (showOverlay) setOnlineOverlay(false);
+      }
     }
-
-    if (!data || data.status !== 'ok') {
-      throw new Error(data?.message || 'Respon status tidak ok');
-    }
-
-    const cloudItems = Array.isArray(data.items) ? data.items : [];
-    const cloudHistory = Array.isArray(data.history) ? data.history : [];
-    const cloudSurat = Array.isArray(data.surat) ? data.surat : [];
-
-    const cloudOwnerSig = normalizePhotoUrl(data.ownerSignature || '');
-    if (cloudOwnerSig) {
-      try { localStorage.setItem(STORAGE_OWNER_SIG, cloudOwnerSig); } catch (e) {}
-    }
-    items = cloudItems.map(r => {
-      const row = normalizeSheetRow(r, ['stokBaik', 'stokRusak']);
-      row.photo = normalizePhotoUrl(row.photo) || DEFAULT_ITEM_PHOTO;
-      return row;
-    });
-    appHistory = cloudHistory.map(r => {
-      const row = normalizeSheetRow(r, ['createdAt', 'qty', 'cancelledAt'], ['cancelled']);
-      row.photo = normalizePhotoUrl(row.photo);
-      return row;
-    });
-    suratList = cloudSurat.map(r => {
-      const row = normalizeSheetRow(r, ['qty', 'totalNum', 'months']);
-      row.ownerSignature = normalizePhotoUrl(row.ownerSignature) || cloudOwnerSig || normalizePhotoUrl(localStorage.getItem(STORAGE_OWNER_SIG) || '');
-      return row;
-    });
-
-    updateKPIs();
-    renderInventory();
-    renderHistory();
-    renderSuratList();
-    refreshSuratBadges();
-    populateItemSelect();
-    updateCloudBadge('ok', 'Online');
-    if (!silent) showToast('Data berhasil dimuat dari Google Sheets.', 'success');
-  } catch (err) {
-    console.warn('Pull cloud error:', err);
-    updateCloudBadge('err', 'Offline / Gagal');
-    showToast('Gagal online: ' + (err?.message || 'Cek koneksi/GAS'), 'error');
-  } finally {
-    if (showOverlay) setOnlineOverlay(false);
-  }
-}
 
     const STORAGE_ITEMS = 'forestopia_items';
     const STORAGE_HISTORY = 'forestopia_history';
@@ -2006,7 +1991,7 @@ async function pullFromCloud(silent = false, showOverlay = false) {
         const catOk = currentCategory === 'SEMUA' ? true : currentCategory === 'RUSAK' ? i.stokRusak > 0 : i.category === currentCategory;
         if (!catOk) return false;
         if (!q) return true;
-        return String(i.name || '').toLowerCase().includes(q) || String(i.code || '').toLowerCase().includes(q) || String(i.lokasi || '').toLowerCase().includes(q) || (i.lokasi || '').toLowerCase().includes(q);
+        return i.name.toLowerCase().includes(q) || i.code.toLowerCase().includes(q) || (i.lokasi || '').toLowerCase().includes(q);
       });
       document.getElementById('filter-status').textContent = `Menampilkan ${filtered.length} barang • ${currentCategory}`;
       const box = document.getElementById('inventory-list');
@@ -2655,8 +2640,7 @@ async function pullFromCloud(silent = false, showOverlay = false) {
                   ? 'bg-forestSoft text-forest'
                   : 'bg-slate-100 text-slate-800';
         const partyLine = tx.party ? ` &bull; ${tx.type === 'MASUK' ? 'Dari' : tx.type === 'KELUAR' ? 'Tujuan' : 'Unit'}: <b class="text-slate-600">${escapeHtml(tx.party)}</b>` : '';
-        const noteStr = String(tx.note || '').trim();
-		const noteLine = (noteStr && noteStr !== '-') ? `<div class="text-[10px] text-slate-500 truncate">Catatan: ${escapeHtml(noteStr)}</div>` : ''; ? `<div class="text-[10px] text-slate-500 truncate">Catatan: ${escapeHtml(tx.note)}</div>` : '';
+        const noteLine = (tx.note && tx.note.trim() && tx.note.trim() !== '-') ? `<div class="text-[10px] text-slate-500 truncate">Catatan: ${escapeHtml(tx.note)}</div>` : '';
         const cancelNote = isCancelled && tx.cancelReason ? `<div class="text-[10px] font-semibold text-rose-600 truncate">Alasan batal: ${escapeHtml(tx.cancelReason)}</div>` : '';
         return `
           <div onclick="openDocModal('${escapeHtml(tx.id)}')" class="${isCancelled ? 'bg-slate-50 opacity-80' : 'bg-white'} rounded-2xl border ${isCancelled ? 'border-rose-200' : 'border-slate-200'} p-3 shadow-sm hover:border-forest/40 cursor-pointer flex items-start justify-between gap-2.5 transition">
