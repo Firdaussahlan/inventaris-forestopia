@@ -1859,7 +1859,6 @@ function normalizePhotoUrl(val) {
       document.getElementById('btn-mode-tx').className = 'py-2 rounded-xl text-xs font-bold ' + (isTx ? 'bg-forest text-white' : 'text-slate-600');
       document.getElementById('btn-mode-new').className = 'py-2 rounded-xl text-xs font-bold ' + (!isTx ? 'bg-forest text-white' : 'text-slate-600');
       if (isTx) populateItemSelect();
-      if (isTx) populateItemSelect();
       else {
         updateAutoCodePreview();
         const dEl = document.getElementById('new-item-date');
@@ -3065,7 +3064,16 @@ function normalizePhotoUrl(val) {
     }
 
     function closePdfModal() { hideModalAnimated('pdf-modal'); }
-
+	function getDamageConditionLabel(tx) {
+      if (!tx || tx.type !== 'RUSAK') return '-';
+      if (tx.serviceability === 'Tidak Bisa' || tx.repairStatus === 'UNREPAIRABLE') {
+        return 'Tidak Bisa';
+      }
+      if (tx.serviceability === 'Bisa Diservis' || ['PENDING', 'SERVIS', 'DONE'].includes(tx.repairStatus)) {
+        return 'Bisa Diperbaiki';
+      }
+      return 'Bisa Diperbaiki';
+    }
     function setPdfCategory(cat) {
       currentPdfCategory = cat;
       document.querySelectorAll('.pdf-chip').forEach(btn => {
@@ -3075,7 +3083,14 @@ function normalizePhotoUrl(val) {
       const good = list.reduce((s, i) => s + i.stokBaik, 0);
       const dmg = list.reduce((s, i) => s + i.stokRusak, 0);
       const txList = appHistory.filter(h => (h.type === 'KELUAR' || h.type === 'RUSAK' || h.type === 'SERVIS') && (cat === 'SEMUA' ? true : h.category === cat));
-      document.getElementById('pdf-printable-area').innerHTML = `
+		const dmgRows = txList.filter(t => t.type === 'RUSAK' && !t.cancelled);
+      const canRepairQty = dmgRows
+        .filter(t => getDamageConditionLabel(t) === 'Bisa Diperbaiki')
+        .reduce((s, t) => s + (Number(t.qty) || 0), 0);
+      const unrepairableQty = dmgRows
+        .filter(t => getDamageConditionLabel(t) === 'Tidak Bisa')
+        .reduce((s, t) => s + (Number(t.qty) || 0), 0);
+		document.getElementById('pdf-printable-area').innerHTML = `
         <table class="pdf-header-table"><tr>
           <td><div class="pdf-kicker">FORESTOPIA INVENTORY</div><div class="pdf-title">LAPORAN INVENTARIS FORESTOPIA</div><div class="pdf-subtitle">Rekapitulasi Stok &amp; Aktivitas</div></td>
           <td class="pdf-meta-cell">Tanggal: <b>${getTodayISO()}</b><br>Filter: <b>${escapeHtml(cat)}</b></td>
@@ -3091,9 +3106,34 @@ function normalizePhotoUrl(val) {
         <table class="pdf-data-table"><thead><tr><th>Kode</th><th>Nama</th><th>Kategori</th><th>Baik</th><th>Rusak</th><th>Satuan</th></tr></thead><tbody>
           ${list.map(i => `<tr><td><b>${escapeHtml(i.code)}</b></td><td>${escapeHtml(i.name)}</td><td>${escapeHtml(i.category)}</td><td>${i.stokBaik}</td><td>${i.stokRusak}</td><td>${escapeHtml(i.satuan)}</td></tr>`).join('')}
         </tbody></table>
-        <div class="pdf-section-title">2. Keluar, Rusak &amp; Servis</div>
-        <table class="pdf-data-table"><thead><tr><th>Tanggal</th><th>Barang</th><th>Jenis</th><th>Qty</th><th>Petugas</th><th>Keterangan</th></tr></thead><tbody>
-          ${txList.map(t => `<tr><td>${escapeHtml(t.date)}</td><td>${escapeHtml(t.itemName)}</td><td><span class="pdf-badge ${t.type === 'RUSAK' ? 'pdf-badge-rusak' : t.type === 'SERVIS' ? 'pdf-badge-servis' : 'pdf-badge-keluar'}">${escapeHtml(t.type)}</span></td><td>${t.qty}</td><td>${escapeHtml(t.staff)}</td><td>${escapeHtml(t.note || '-')}</td></tr>`).join('')}
+       <div class="pdf-section-title">2. Keluar, Rusak &amp; Servis</div>
+	   <div style="font-size:8.5px;color:#475569;margin-bottom:6px;">
+          Rekap Rusak: <b>Bisa Diperbaiki: ${canRepairQty}</b> &bull; <b>Tidak Bisa: ${unrepairableQty}</b>
+        </div>
+        <table class="pdf-data-table"><thead><tr>
+          <th style="width:13%;">Tanggal</th>
+          <th style="width:24%;">Barang</th>
+          <th style="width:12%;">Jenis</th>
+          <th style="width:17%;">Kondisi</th>
+          <th style="width:8%;">Qty</th>
+          <th style="width:12%;">Petugas</th>
+          <th style="width:14%;">Keterangan</th>
+        </tr></thead><tbody>
+          ${txList.map(t => {
+            const cond = t.type === 'RUSAK' ? getDamageConditionLabel(t) : '-';
+            const condBadge = t.type === 'RUSAK'
+              ? `<span class="pdf-badge ${cond === 'Tidak Bisa' ? 'pdf-badge-rusak' : 'pdf-badge-servis'}">${escapeHtml(cond)}</span>`
+              : '-';
+            return `<tr>
+              <td>${escapeHtml(t.date)}</td>
+              <td>${escapeHtml(t.itemName)}</td>
+              <td><span class="pdf-badge ${t.type === 'RUSAK' ? 'pdf-badge-rusak' : t.type === 'SERVIS' ? 'pdf-badge-servis' : 'pdf-badge-keluar'}">${escapeHtml(t.type)}</span></td>
+              <td>${condBadge}</td>
+              <td>${t.qty}</td>
+              <td>${escapeHtml(t.staff)}</td>
+              <td>${escapeHtml(t.note || '-')}</td>
+            </tr>`;
+          }).join('')}
         </tbody></table>
         <table class="pdf-sign-table"><tr>
           <td>Dibuat Oleh,<div class="pdf-sign-space"></div><div class="pdf-sign-line">Petugas</div></td>
