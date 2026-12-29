@@ -2640,8 +2640,11 @@ function normalizePhotoUrl(val) {
                   ? 'bg-forestSoft text-forest'
                   : 'bg-slate-100 text-slate-800';
         const partyLine = tx.party ? ` &bull; ${tx.type === 'MASUK' ? 'Dari' : tx.type === 'KELUAR' ? 'Tujuan' : 'Unit'}: <b class="text-slate-600">${escapeHtml(tx.party)}</b>` : '';
-        const noteLine = (tx.note && tx.note.trim() && tx.note.trim() !== '-') ? `<div class="text-[10px] text-slate-500 truncate">Catatan: ${escapeHtml(tx.note)}</div>` : '';
-        const cancelNote = isCancelled && tx.cancelReason ? `<div class="text-[10px] font-semibold text-rose-600 truncate">Alasan batal: ${escapeHtml(tx.cancelReason)}</div>` : '';
+		const noteStr = String(tx.note ?? '').trim();
+		const noteLine = (noteStr && noteStr !== '-')
+		  ? `<div class="text-[10px] text-slate-500 truncate">Catatan: ${escapeHtml(noteStr)}</div>`
+		  : '';
+		const cancelNote = isCancelled && tx.cancelReason ? `<div class="text-[10px] font-semibold text-rose-600 truncate">Alasan batal: ${escapeHtml(tx.cancelReason)}</div>` : '';
         return `
           <div onclick="openDocModal('${escapeHtml(tx.id)}')" class="${isCancelled ? 'bg-slate-50 opacity-80' : 'bg-white'} rounded-2xl border ${isCancelled ? 'border-rose-200' : 'border-slate-200'} p-3 shadow-sm hover:border-forest/40 cursor-pointer flex items-start justify-between gap-2.5 transition">
             <div class="min-w-0 flex-1 space-y-1">
