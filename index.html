@@ -2988,11 +2988,13 @@
     function confirmDeleteItem(e) {
       e.preventDefault();
       if (document.getElementById('delete-password-input').value !== ADMIN_PASSWORD) { showToast('Password salah.', 'error'); return; }
-      items = items.filter(i => i.id !== activeDetailItemId);
+      const targetId = activeDetailItemId;
+      items = items.filter(i => i.id !== targetId);
+      appHistory = appHistory.filter(h => h.itemId !== targetId);
       saveData();
-      updateKPIs(); renderInventory();
+      updateKPIs(); renderInventory(); renderHistory();
       closeDeleteModal(); closeDetailModal();
-      showToast('Barang dihapus.', 'info');
+      showToast('Barang & riwayatnya dihapus.', 'info');
     }
 
     function openTextZoomModal(inputId, title) {
