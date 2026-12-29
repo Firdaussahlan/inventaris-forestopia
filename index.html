@@ -3958,7 +3958,15 @@
       showModalAnimated('doc-modal');
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+  function hasOpenModal() {
+      return Boolean(document.querySelector('.modal-backdrop.is-open'));
+    }
+
+    function isInputTabActive() {
+      const tabInput = document.getElementById('tab-input');
+      return Boolean(tabInput && !tabInput.classList.contains('hidden'));
+    }  
+  document.addEventListener('DOMContentLoaded', () => {
       const today = getTodayISO();
       ['tx-date', 'quick-date', 'damage-date', 'repair-date', 'opname-date', 'new-item-date', 'fpb-date', 'fph-date', 'fct-date', 'fct-start', 'fct-end'].forEach(id => {
         const el = document.getElementById(id);
@@ -3978,10 +3986,10 @@
       updateAutoCodePreview();
       pullFromCloud(true, true);
       setInterval(() => {
-        if (!isSyncingCloud && document.visibilityState === 'visible') {
+        if (!isSyncingCloud && document.visibilityState === 'visible' && !isInputTabActive() && !hasOpenModal()) {
           pullFromCloud(true, false);
         }
-      }, 30000);
+      }, 10000);
     });
   </script>
 </body>
