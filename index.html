@@ -219,9 +219,9 @@
             </div>
             <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Keterangan</label><input id="tx-note" type="text" placeholder="Catatan singkat..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs" /></div>
             <div>
-              <label id="tx-photo-label" class="block text-[11px] font-bold text-slate-600 mb-1.5">Foto Laporan (Opsional)</label>
+              <label id="tx-photo-label" class="block text-[11px] font-bold text-slate-600 mb-1.5">Foto Laporan (Sinkron Cloud)</label>
               <div class="flex items-center gap-2 flex-wrap">
-                <label class="cursor-pointer bg-forestSoft text-forest text-[11px] font-bold px-3 py-1.5 rounded-xl border border-emerald-200"><span>Upload Foto</span><input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'form')" /></label>
+                <label class="cursor-pointer bg-forestSoft text-forest text-[11px] font-bold px-3 py-1.5 rounded-xl border border-emerald-200"><span>Upload Foto</span><input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" /></label>
                 <span id="form-photo-status" class="text-[11px] text-slate-400">Belum ada foto</span>
                 <button type="button" id="form-photo-remove" onclick="removeFormPhoto()" class="hidden text-[11px] font-bold text-rose-600">Hapus</button>
               </div>
@@ -339,6 +339,64 @@
     </section>
   </main>
 
+  <!-- Modal Edit Surat (Revisi) -->
+  <div id="edit-surat-modal" onclick="if(event.target===this) closeEditSuratModal()" class="hidden fixed inset-0 z-[92] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 modal-backdrop">
+    <form onsubmit="submitEditSurat(event)" class="modal-panel bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md p-5 space-y-3 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div><h3 class="text-sm font-extrabold text-forest">Edit / Revisi Surat</h3><div id="edit-surat-docno" class="text-[11px] font-bold text-slate-500"></div></div>
+        <button type="button" onclick="closeEditSuratModal()" class="text-slate-400 font-bold text-lg">&times;</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Tanggal *</label><input id="edit-surat-date" type="date" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold" /></div>
+        <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Nama *</label><input id="edit-surat-name" type="text" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold" /></div>
+      </div>
+      <div id="edit-surat-fpb-fields" class="hidden space-y-2">
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Departemen</label><select id="edit-fpb-dept" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold"><option value="FORESTO">FORESTO</option><option value="LADANG">LADANG</option><option value="VILLA">VILLA</option></select></div>
+          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Urgensi</label><select id="edit-fpb-urgency" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold"><option value="Biasa">Biasa</option><option value="Segera / Urgent">Segera / Urgent</option></select></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">Barang</label><input id="edit-fpb-item" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold" /></div>
+          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Qty</label><input id="edit-fpb-qty" type="number" min="1" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold" /></div>
+        </div>
+      </div>
+      <div id="edit-surat-fph-fields" class="hidden space-y-2">
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">No. Rek</label><input id="edit-fph-nik" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold" /></div>
+          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Jabatan</label><input id="edit-fph-role" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold" /></div>
+          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Total Pinjaman (Rp)</label><input id="edit-fph-amount" type="text" inputmode="numeric" oninput="formatRupiahInput(this)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-forest" /></div>
+          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Tenor (Bulan)</label><select id="edit-fph-months" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold"><option value="1">1 bulan</option><option value="2">2 bulan</option><option value="3">3 bulan</option><option value="6">6 bulan</option><option value="12">12 bulan</option></select></div>
+        </div>
+      </div>
+      <div id="edit-surat-fct-fields" class="hidden space-y-2">
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Jabatan</label><input id="edit-fct-role" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold" /></div>
+          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Jenis Cuti</label><select id="edit-fct-type" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold"><option value="Cuti Tahunan">Cuti Tahunan</option><option value="Izin Sakit">Izin Sakit</option><option value="Izin Khusus">Izin Khusus</option></select></div>
+          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Mulai</label><input id="edit-fct-start" type="date" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold" /></div>
+          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Selesai</label><input id="edit-fct-end" type="date" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold" /></div>
+        </div>
+      </div>
+      <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Alasan / Keperluan *</label><textarea id="edit-surat-reason" rows="2" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs"></textarea></div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeEditSuratModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Batal</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-forest text-white text-xs font-bold">Simpan Revisi</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal Foto Bukti -->
+  <div id="photo-modal" onclick="if(event.target===this) closePhotoModal()" class="hidden fixed inset-0 z-[95] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 modal-backdrop">
+    <div class="modal-panel bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-4 py-3 bg-forest text-white flex items-center justify-between">
+        <h3 id="photo-modal-title" class="text-xs font-extrabold truncate">Foto Bukti</h3>
+        <button type="button" onclick="closePhotoModal()" class="w-8 h-8 rounded-full bg-white/15 text-white font-bold">&times;</button>
+      </div>
+      <div class="p-4 bg-slate-100 flex items-center justify-center">
+        <img id="photo-modal-img" src="" alt="Bukti Foto" class="max-h-[65vh] rounded-2xl object-contain bg-white shadow" />
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Dokumen / Surat -->
   <div id="doc-modal" onclick="if(event.target===this) closeDocModal()" class="hidden fixed inset-0 z-[85] bg-slate-900/70 backdrop-blur-sm flex flex-col modal-backdrop">
     <div class="bg-forest text-white px-4 py-3 flex items-center justify-between gap-2 modal-panel">
@@ -413,14 +471,13 @@
 
     let items = [], appHistory = [], suratList = [];
     let currentCategory = 'SEMUA', currentHistoryFilter = 'SEMUA', currentPdfCategory = 'SEMUA', currentSuratMode = 'FPB', currentSuratFilter = 'SEMUA';
-    let formTxType = 'MASUK', activeOwnerSuratId = null, formPhotoData = '', cloudSyncQueue = Promise.resolve(), cloudSyncTimer = null, toastTimer = null;
+    let formTxType = 'MASUK', activeOwnerSuratId = null, activeEditSuratId = null, formPhotoData = '', cloudSyncQueue = Promise.resolve(), cloudSyncTimer = null, toastTimer = null;
     const closeTimers = {};
 
     function formatDateDisplay(d) {
       if (!d) return '-';
-      const s = String(d);
-      const m = s.match(/^(\d{4}-\d{2}-\d{2})/);
-      return m ? m[1] : s;
+      const m = String(d).match(/^(\d{4}-\d{2}-\d{2})/);
+      return m ? m[1] : String(d);
     }
     function getTodayISO() {
       const n = new Date();
@@ -590,8 +647,24 @@
     function handlePhotoUpload(e) {
       const f = e.target.files?.[0]; if (!f) return;
       const r = new FileReader();
-      r.onload = ev => { formPhotoData = ev.target.result; document.getElementById('form-photo-status').textContent = 'Foto siap'; document.getElementById('form-photo-remove').classList.remove('hidden'); const p = document.getElementById('form-photo-preview'); p.src = formPhotoData; p.classList.remove('hidden'); };
+      r.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 480 / img.width);
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          formPhotoData = canvas.toDataURL('image/jpeg', 0.55);
+          document.getElementById('form-photo-status').textContent = 'Foto siap (terkompresi)';
+          document.getElementById('form-photo-remove').classList.remove('hidden');
+          const p = document.getElementById('form-photo-preview');
+          p.src = formPhotoData; p.classList.remove('hidden');
+        };
+        img.src = ev.target.result;
+      };
       r.readAsDataURL(f);
+      e.target.value = '';
     }
     function removeFormPhoto() { formPhotoData = ''; document.getElementById('form-photo-status').textContent = 'Belum ada foto'; document.getElementById('form-photo-remove').classList.add('hidden'); document.getElementById('form-photo-preview').classList.add('hidden'); }
     function submitInlineTx(e) {
@@ -612,10 +685,18 @@
     }
 
     function setHistoryFilter(f) { currentHistoryFilter = f; document.querySelectorAll('.hf-chip').forEach(b => b.className = 'hf-chip py-2 rounded-xl text-[10px] font-bold ' + (b.dataset.hf === f ? 'bg-forest text-white' : 'bg-white text-slate-700 border border-slate-200')); renderHistory(); }
+    function openHistoryPhoto(id) {
+      const tx = appHistory.find(h => h.id === id);
+      if (!tx || !tx.photo) return showToast('Foto belum tersinkron di server.', 'error');
+      document.getElementById('photo-modal-title').textContent = `Bukti Foto • ${tx.docNo || tx.itemCode}`;
+      document.getElementById('photo-modal-img').src = tx.photo;
+      showModalAnimated('photo-modal');
+    }
+    function closePhotoModal() { hideModalAnimated('photo-modal'); }
     function renderHistory() {
       const q = (document.getElementById('history-search-input')?.value || '').toLowerCase();
       const list = appHistory.filter(h => (currentHistoryFilter === 'SEMUA' || h.type === currentHistoryFilter) && (!q || `${h.docNo} ${h.itemName} ${h.staff} ${h.party || ''}`.toLowerCase().includes(q)));
-      document.getElementById('history-list').innerHTML = list.map(tx => `<div onclick="openDocModal('${escapeHtml(tx.id)}')" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm hover:border-forest/40 cursor-pointer flex justify-between gap-2"><div class="min-w-0"><div class="flex gap-1.5 items-center flex-wrap"><span class="text-[9px] font-extrabold px-2 py-0.5 rounded bg-slate-100">${escapeHtml(tx.type)}</span><span class="text-[10px] font-bold text-forest">${escapeHtml(tx.docNo || '')}</span><span class="text-[10px] text-slate-400">${escapeHtml(formatDateDisplay(tx.date))}</span></div><div class="text-xs font-bold truncate mt-1">${escapeHtml(tx.itemName)} (${tx.qty} ${escapeHtml(tx.satuan)})</div><div class="text-[10px] text-slate-500">Petugas: <b>${escapeHtml(tx.staff || '-')}</b></div></div><button type="button" class="text-[10px] font-bold text-white bg-forest px-2.5 py-1 rounded-lg self-center shrink-0">Surat</button></div>`).join('') || '<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400 col-span-full">Tidak ada riwayat.</div>';
+      document.getElementById('history-list').innerHTML = list.map(tx => `<div onclick="openDocModal('${escapeHtml(tx.id)}')" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm hover:border-forest/40 cursor-pointer flex justify-between gap-2"><div class="min-w-0"><div class="flex gap-1.5 items-center flex-wrap"><span class="text-[9px] font-extrabold px-2 py-0.5 rounded bg-slate-100">${escapeHtml(tx.type)}</span><span class="text-[10px] font-bold text-forest">${escapeHtml(tx.docNo || '')}</span><span class="text-[10px] text-slate-400">${escapeHtml(formatDateDisplay(tx.date))}</span></div><div class="text-xs font-bold truncate mt-1">${escapeHtml(tx.itemName)} (${tx.qty} ${escapeHtml(tx.satuan)})</div><div class="text-[10px] text-slate-500">Petugas: <b>${escapeHtml(tx.staff || '-')}</b></div></div><div class="flex items-center gap-1 self-center shrink-0">${tx.photo ? `<button type="button" onclick="event.stopPropagation(); openHistoryPhoto('${escapeHtml(tx.id)}')" class="text-[10px] font-bold text-forest bg-forestSoft px-2 py-1 rounded-lg">Foto</button>` : ''}<button type="button" class="text-[10px] font-bold text-white bg-forest px-2.5 py-1 rounded-lg">Surat</button></div></div>`).join('') || '<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400 col-span-full">Tidak ada riwayat.</div>';
     }
 
     function openDocModal(txId) {
@@ -651,9 +732,70 @@
     function submitSuratFCT(e) { e.preventDefault(); const start = document.getElementById('fct-start').value, end = document.getElementById('fct-end').value, diff = Math.floor((new Date(end) - new Date(start)) / 86400000) + 1; if (diff <= 0) return showToast('Tanggal tidak valid.', 'error'); const date = document.getElementById('fct-date').value || getTodayISO(); const rec = { id: 's-' + Date.now(), type: 'FCT', docNo: generateSuratNo('FCT', date), date, name: document.getElementById('fct-name').value.trim(), role: document.getElementById('fct-role').value.trim(), leaveType: document.getElementById('fct-type').value, start, end, days: `${diff} hari`, backup: document.getElementById('fct-backup').value.trim() || '-', reason: document.getElementById('fct-reason').value.trim() }; suratList.unshift(rec); scheduleFullCloudSync(); e.target.reset(); document.getElementById('fct-date').value = getTodayISO(); renderSuratList(); refreshSuratBadges(); openSuratDocModal(rec.id); }
     function deleteSuratRecord(id) { if (prompt('Password admin:') !== ADMIN_PASSWORD) return showToast('Password salah.', 'error'); suratList = suratList.filter(s => s.id !== id); scheduleFullCloudSync(); renderSuratList(); }
 
+    function openEditSuratModal(id) {
+      const s = suratList.find(x => x.id === id); if (!s) return;
+      activeEditSuratId = s.id;
+      document.getElementById('edit-surat-docno').textContent = `No. ${s.docNo}`;
+      document.getElementById('edit-surat-date').value = formatDateDisplay(s.date);
+      document.getElementById('edit-surat-name').value = s.name || '';
+      document.getElementById('edit-surat-reason').value = s.reason || '';
+      document.getElementById('edit-surat-fpb-fields').classList.toggle('hidden', s.type !== 'FPB');
+      document.getElementById('edit-surat-fph-fields').classList.toggle('hidden', s.type !== 'FPH');
+      document.getElementById('edit-surat-fct-fields').classList.toggle('hidden', s.type !== 'FCT');
+      if (s.type === 'FPB') {
+        document.getElementById('edit-fpb-dept').value = s.dept || 'FORESTO';
+        document.getElementById('edit-fpb-urgency').value = s.urgency || 'Biasa';
+        document.getElementById('edit-fpb-item').value = s.item || '';
+        document.getElementById('edit-fpb-qty').value = s.qty || 1;
+      } else if (s.type === 'FPH') {
+        document.getElementById('edit-fph-nik').value = s.nik || '';
+        document.getElementById('edit-fph-role').value = s.role || '';
+        document.getElementById('edit-fph-amount').value = formatNumId(s.totalNum || 0);
+        document.getElementById('edit-fph-months').value = String(s.months || 1);
+      } else if (s.type === 'FCT') {
+        document.getElementById('edit-fct-role').value = s.role || '';
+        document.getElementById('edit-fct-type').value = s.leaveType || 'Cuti Tahunan';
+        document.getElementById('edit-fct-start').value = formatDateDisplay(s.start);
+        document.getElementById('edit-fct-end').value = formatDateDisplay(s.end);
+      }
+      showModalAnimated('edit-surat-modal');
+    }
+    function closeEditSuratModal() { activeEditSuratId = null; hideModalAnimated('edit-surat-modal'); }
+    function submitEditSurat(e) {
+      e.preventDefault();
+      const s = suratList.find(x => x.id === activeEditSuratId); if (!s) return;
+      s.date = document.getElementById('edit-surat-date').value || s.date;
+      s.name = document.getElementById('edit-surat-name').value.trim();
+      s.reason = document.getElementById('edit-surat-reason').value.trim();
+      if (s.type === 'FPB') {
+        s.dept = document.getElementById('edit-fpb-dept').value;
+        s.urgency = document.getElementById('edit-fpb-urgency').value;
+        s.item = document.getElementById('edit-fpb-item').value.trim();
+        s.qty = parseInt(document.getElementById('edit-fpb-qty').value, 10) || 1;
+      } else if (s.type === 'FPH') {
+        s.nik = document.getElementById('edit-fph-nik').value.trim() || '-';
+        s.role = document.getElementById('edit-fph-role').value.trim();
+        s.totalNum = parseInt(document.getElementById('edit-fph-amount').value.replace(/\D/g, ''), 10) || 0;
+        s.months = Math.max(1, parseInt(document.getElementById('edit-fph-months').value, 10) || 1);
+        s.monthly = formatNumId(Math.ceil(s.totalNum / s.months));
+      } else if (s.type === 'FCT') {
+        s.role = document.getElementById('edit-fct-role').value.trim();
+        s.leaveType = document.getElementById('edit-fct-type').value;
+        s.start = document.getElementById('edit-fct-start').value;
+        s.end = document.getElementById('edit-fct-end').value;
+        const diff = Math.floor((new Date(s.end) - new Date(s.start)) / 86400000) + 1;
+        if (diff > 0) s.days = `${diff} hari`;
+      }
+      if (s.ownerStatus === 'REVISI') s.ownerStatus = 'MENUNGGU';
+      scheduleFullCloudSync();
+      renderSuratList();
+      closeEditSuratModal();
+      showToast('Revisi surat tersimpan.', 'success');
+    }
+
     function renderSuratList() {
       const list = suratList.filter(s => currentSuratFilter === 'SEMUA' || s.type === currentSuratFilter);
-      document.getElementById('surat-history-list').innerHTML = list.map(s => `<div onclick="openSuratDocModal('${escapeHtml(s.id)}')" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm cursor-pointer flex justify-between gap-2"><div class="min-w-0"><div class="text-[10px] font-bold text-forest">${escapeHtml(s.docNo)} • ${escapeHtml(formatDateDisplay(s.date))}</div><div class="text-xs font-bold truncate">${escapeHtml(s.name)}</div><div class="text-[10px] text-slate-500 truncate">${escapeHtml(s.reason || '-')}</div></div><div class="flex gap-1 shrink-0"><button type="button" onclick="event.stopPropagation(); openOwnerApprovalModal('${escapeHtml(s.id)}')" class="text-[10px] font-bold bg-amber-100 px-2 py-1 rounded-lg">${escapeHtml(s.ownerStatus || 'Owner')}</button><button type="button" onclick="event.stopPropagation(); deleteSuratRecord('${escapeHtml(s.id)}')" class="text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-1 rounded-lg">Hapus</button></div></div>`).join('') || '<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400 col-span-full">Belum ada surat.</div>';
+      document.getElementById('surat-history-list').innerHTML = list.map(s => `<div onclick="openSuratDocModal('${escapeHtml(s.id)}')" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm cursor-pointer flex justify-between gap-2"><div class="min-w-0"><div class="text-[10px] font-bold text-forest">${escapeHtml(s.docNo)} • ${escapeHtml(formatDateDisplay(s.date))}</div><div class="text-xs font-bold truncate">${escapeHtml(s.name)}</div><div class="text-[10px] text-slate-500 truncate">${escapeHtml(s.reason || '-')}</div></div><div class="flex gap-1 shrink-0 items-center"><button type="button" onclick="event.stopPropagation(); openEditSuratModal('${escapeHtml(s.id)}')" class="text-[10px] font-bold text-forest bg-forestSoft px-2 py-1 rounded-lg">Edit</button><button type="button" onclick="event.stopPropagation(); openOwnerApprovalModal('${escapeHtml(s.id)}')" class="text-[10px] font-bold bg-amber-100 px-2 py-1 rounded-lg">${escapeHtml(s.ownerStatus || 'Owner')}</button><button type="button" onclick="event.stopPropagation(); deleteSuratRecord('${escapeHtml(s.id)}')" class="text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-1 rounded-lg">Hapus</button></div></div>`).join('') || '<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400 col-span-full">Belum ada surat.</div>';
     }
 
     function openSuratDocModal(id) {
