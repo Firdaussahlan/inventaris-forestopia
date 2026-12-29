@@ -1601,7 +1601,7 @@ function normalizePhotoUrl(val) {
       try {
         if (showOverlay) setOnlineOverlay(true, 'Menghubungkan ke server Forestopia...');
         if (!silent) updateCloudBadge('sync', 'Memuat...');
-        const res = await fetch(`${API_URL}?action=getAll&_t=${Date.now()}`,);
+        const res = await fetch(`${API_URL}?action=getAll&_t=${Date.now()}`);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         if (!data || data.status !== 'ok') throw new Error(data?.message || 'Respon tidak valid');
