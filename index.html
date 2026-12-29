@@ -2938,6 +2938,7 @@ function normalizePhotoUrl(val) {
             showToast(`Gagal rollback: stok baik tersisa ${item.stokBaik} ${item.satuan}, kurang dari ${qty}.`, 'error');
             return;
           }
+			
           item.stokBaik -= qty;
         } else if (tx.type === 'KELUAR') {
           item.stokBaik += qty;
@@ -2951,17 +2952,24 @@ function normalizePhotoUrl(val) {
         }
       }
 
-      const mode = document.querySelector('input[name="cancel-tx-mode"]:checked')?.value || 'BATAL';
+      const selectedMode = document.querySelector('input[name="cancel-tx-mode"]:checked')?.value || 'BATAL';
+      const mode = tx.type === 'MASUK' ? 'HAPUS' : selectedMode;
       const reason = document.getElementById('cancel-tx-reason').value.trim();
 
       if (mode === 'HAPUS') {
         appHistory = appHistory.filter(h => h.id !== tx.id);
-        showToast('Riwayat dihapus permanen & stok dikembalikan.', 'success');
+        showToast(
+          tx.type === 'MASUK'
+            ? 'Barang masuk dihapus & stok dikembalikan.'
+            : 'Riwayat dihapus permanen & stok dikembalikan.',
+          'success'
+        );
       } else {
         tx.cancelled = true;
         tx.cancelledAt = Date.now();
         tx.cancelReason = reason || 'Dibatalkan oleh admin';
         showToast('Transaksi ditandai BATAL & stok dikembalikan.', 'success');
+      }
       }
 
       saveData();
