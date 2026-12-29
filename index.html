@@ -114,6 +114,7 @@
     .pdf-badge-rusak { background-color: #ffe4e6; color: #9f1239; }
     .pdf-badge-servis { background-color: #dcfce7; color: #14532d; }
     .pdf-badge-keluar { background-color: #f1f5f9; color: #334155; }
+    .pdf-badge-batal { background-color: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; text-decoration: line-through; }
     .pdf-sign-table { width: 100%; border-collapse: collapse; margin-top: 26px; }
     .pdf-sign-table td { width: 33.33%; text-align: center; padding: 0 16px; font-size: 9px; color: #475569; }
     .pdf-sign-space { height: 56px; display: flex; align-items: flex-end; justify-content: center; }
@@ -134,7 +135,6 @@
 </head>
 <body class="text-slate-800 min-h-screen antialiased">
 
-  
   <!-- LOADING OVERLAY FULL ONLINE -->
   <div id="online-loading-overlay" class="hidden fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl px-6 py-5 shadow-2xl border border-slate-200 flex flex-col items-center gap-3 max-w-xs w-full text-center">
@@ -146,8 +146,8 @@
 
   <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[120] text-white text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-xl max-w-[90vw] text-center"></div>
 
-  <!-- HEADER (PDF & Excel only; NO JSON / Restore buttons in UI) -->
-<header id="app-header" class="fixed top-0 left-0 right-0 z-30 bg-gradient-to-br from-forest to-forestMid text-white rounded-b-3xl shadow-lg px-5 sm:px-7 pt-5 pb-6">
+  <!-- HEADER -->
+  <header id="app-header" class="fixed top-0 left-0 right-0 z-30 bg-gradient-to-br from-forest to-forestMid text-white rounded-b-3xl shadow-lg px-5 sm:px-7 pt-5 pb-6">
     <div class="max-w-lg md:max-w-6xl lg:max-w-7xl mx-auto space-y-4">
       <div class="flex items-start justify-between gap-4">
         <div class="min-w-0 space-y-1.5">
@@ -181,33 +181,32 @@
   </header>
 
   <!-- MAIN CONTENT -->
-	<main class="max-w-lg md:max-w-6xl lg:max-w-7xl mx-auto px-4 md:px-6 pt-[215px] sm:pt-[228px] pb-32">
+  <main class="max-w-lg md:max-w-6xl lg:max-w-7xl mx-auto px-4 md:px-6 pt-[215px] sm:pt-[228px] pb-32">
 
     <!-- TAB 1: STOK -->
     <section id="tab-stok" class="space-y-3 animate-fade-in">
       <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-3">
-      <div class="flex items-center gap-2 md:flex-1">
-        <div class="relative flex-1">
-          <input
-            id="search-input"
-            type="text"
-            oninput="handleSearchInput()"
-            placeholder="Cari nama, kode, kategori, lokasi..."
-            class="w-full bg-white border border-slate-200 rounded-2xl pl-3.5 pr-9 py-2.5 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest shadow-sm"
-          />
-          <button type="button" id="search-clear-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 text-slate-600 font-bold text-xs">&times;</button>
+        <div class="flex items-center gap-2 md:flex-1">
+          <div class="relative flex-1">
+            <input
+              id="search-input"
+              type="text"
+              oninput="handleSearchInput()"
+              placeholder="Cari nama, kode, kategori, lokasi..."
+              class="w-full bg-white border border-slate-200 rounded-2xl pl-3.5 pr-9 py-2.5 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest shadow-sm"
+            />
+            <button type="button" id="search-clear-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 text-slate-600 font-bold text-xs">&times;</button>
+          </div>
+          <button type="button" onclick="openScannerModal()" class="bg-forest hover:bg-forestMid active:scale-95 transition text-white text-xs font-semibold px-3.5 py-2.5 rounded-2xl shadow-sm shrink-0">Scan</button>
         </div>
-        <button type="button" onclick="openScannerModal()" class="bg-forest hover:bg-forestMid active:scale-95 transition text-white text-xs font-semibold px-3.5 py-2.5 rounded-2xl shadow-sm shrink-0">Scan</button>
-      </div>
 
-      <div class="grid grid-cols-5 gap-1.5 md:w-[440px] shrink-0">
-        <button type="button" data-cat="SEMUA" onclick="setCategory('SEMUA')" class="cat-chip py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold bg-forest text-white shadow-sm">Semua</button>
-        <button type="button" data-cat="FORESTO" onclick="setCategory('FORESTO')" class="cat-chip py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold bg-white text-slate-600 border border-slate-200">FORESTO</button>
-        <button type="button" data-cat="LADANG" onclick="setCategory('LADANG')" class="cat-chip py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold bg-white text-slate-600 border border-slate-200">LADANG</button>
-        <button type="button" data-cat="VILLA" onclick="setCategory('VILLA')" class="cat-chip py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold bg-white text-slate-600 border border-slate-200">VILLA</button>
-        <button type="button" data-cat="RUSAK" onclick="setCategory('RUSAK')" class="cat-chip py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold bg-white text-rose-600 border border-rose-200">Rusak</button>
-      </div>
-
+        <div class="grid grid-cols-5 gap-1.5 md:w-[440px] shrink-0">
+          <button type="button" data-cat="SEMUA" onclick="setCategory('SEMUA')" class="cat-chip py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold bg-forest text-white shadow-sm">Semua</button>
+          <button type="button" data-cat="FORESTO" onclick="setCategory('FORESTO')" class="cat-chip py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold bg-white text-slate-600 border border-slate-200">FORESTO</button>
+          <button type="button" data-cat="LADANG" onclick="setCategory('LADANG')" class="cat-chip py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold bg-white text-slate-600 border border-slate-200">LADANG</button>
+          <button type="button" data-cat="VILLA" onclick="setCategory('VILLA')" class="cat-chip py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold bg-white text-slate-600 border border-slate-200">VILLA</button>
+          <button type="button" data-cat="RUSAK" onclick="setCategory('RUSAK')" class="cat-chip py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold bg-white text-rose-600 border border-rose-200">Rusak</button>
+        </div>
       </div>
       <div id="filter-status" class="text-[11px] font-semibold text-slate-500 px-1"></div>
       <div id="inventory-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 md:gap-3"></div>
@@ -222,7 +221,6 @@
 
       <form id="input-mode-tx" onsubmit="submitInlineTx(event)" class="bg-white rounded-3xl border border-slate-200 p-4 md:p-5 shadow-sm">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 md:gap-6 items-start">
-          <!-- Kolom Kiri -->
           <div class="space-y-3">
             <div>
               <div class="flex items-center justify-between mb-1">
@@ -286,7 +284,6 @@
             </div>
           </div>
 
-          <!-- Kolom Kanan -->
           <div class="space-y-3">
             <div class="grid grid-cols-2 gap-2.5">
               <div>
@@ -342,9 +339,8 @@
         </div>
       </form>
 
-<form id="input-mode-new" onsubmit="submitInlineNewItem(event)" class="hidden bg-white rounded-3xl border border-slate-200 p-4 md:p-5 shadow-sm">
+      <form id="input-mode-new" onsubmit="submitInlineNewItem(event)" class="hidden bg-white rounded-3xl border border-slate-200 p-4 md:p-5 shadow-sm">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6 items-start">
-          <!-- Kolom Kiri -->
           <div class="space-y-3">
             <div class="grid grid-cols-2 gap-2.5">
               <div>
@@ -399,7 +395,6 @@
             </div>
           </div>
 
-          <!-- Kolom Kanan -->
           <div class="space-y-3">
             <div class="grid grid-cols-2 gap-2.5">
               <div>
@@ -459,24 +454,24 @@
     <!-- TAB 3: RIWAYAT -->
     <section id="tab-riwayat" class="hidden space-y-3 pt-2 animate-fade-in">
       <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-3">
-      <div class="relative md:flex-1">
-        <input
-          id="history-search-input"
-          type="text"
-          oninput="renderHistory()"
-          placeholder="Cari No. Surat, nama barang, petugas, atau tujuan..."
-          class="w-full bg-white border border-slate-200 rounded-2xl pl-3.5 pr-9 py-2.5 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest shadow-sm"
-        />
-        <button type="button" id="history-search-clear" onclick="document.getElementById('history-search-input').value=''; renderHistory();" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 text-slate-600 font-bold text-xs">&times;</button>
-      </div>
-      <div class="grid grid-cols-6 gap-1 md:w-[460px] shrink-0">
-        <button type="button" data-hf="SEMUA" onclick="setHistoryFilter('SEMUA')" class="hf-chip py-2 px-0.5 rounded-xl text-[10px] font-bold bg-forest text-white shadow-sm">Semua</button>
-        <button type="button" data-hf="MASUK" onclick="setHistoryFilter('MASUK')" class="hf-chip py-2 px-0.5 rounded-xl text-[10px] font-bold bg-white text-forest border border-emerald-200">Masuk</button>
-        <button type="button" data-hf="KELUAR" onclick="setHistoryFilter('KELUAR')" class="hf-chip py-2 px-0.5 rounded-xl text-[10px] font-bold bg-white text-slate-700 border border-slate-200">Keluar</button>
-        <button type="button" data-hf="RUSAK" onclick="setHistoryFilter('RUSAK')" class="hf-chip py-2 px-0.5 rounded-xl text-[10px] font-bold bg-white text-rose-600 border border-rose-200">Rusak</button>
-        <button type="button" data-hf="SERVIS" onclick="setHistoryFilter('SERVIS')" class="hf-chip py-2 px-0.5 rounded-xl text-[10px] font-bold bg-white text-emerald-800 border border-emerald-200">Servis</button>
-        <button type="button" data-hf="OPNAME" onclick="setHistoryFilter('OPNAME')" class="hf-chip py-2 px-0.5 rounded-xl text-[10px] font-bold bg-white text-amber-700 border border-amber-200">Opname</button>
-      </div>
+        <div class="relative md:flex-1">
+          <input
+            id="history-search-input"
+            type="text"
+            oninput="renderHistory()"
+            placeholder="Cari No. Surat, nama barang, petugas, atau tujuan..."
+            class="w-full bg-white border border-slate-200 rounded-2xl pl-3.5 pr-9 py-2.5 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest shadow-sm"
+          />
+          <button type="button" id="history-search-clear" onclick="document.getElementById('history-search-input').value=''; renderHistory();" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 text-slate-600 font-bold text-xs">&times;</button>
+        </div>
+        <div class="grid grid-cols-6 gap-1 md:w-[460px] shrink-0">
+          <button type="button" data-hf="SEMUA" onclick="setHistoryFilter('SEMUA')" class="hf-chip py-2 px-0.5 rounded-xl text-[10px] font-bold bg-forest text-white shadow-sm">Semua</button>
+          <button type="button" data-hf="MASUK" onclick="setHistoryFilter('MASUK')" class="hf-chip py-2 px-0.5 rounded-xl text-[10px] font-bold bg-white text-forest border border-emerald-200">Masuk</button>
+          <button type="button" data-hf="KELUAR" onclick="setHistoryFilter('KELUAR')" class="hf-chip py-2 px-0.5 rounded-xl text-[10px] font-bold bg-white text-slate-700 border border-slate-200">Keluar</button>
+          <button type="button" data-hf="RUSAK" onclick="setHistoryFilter('RUSAK')" class="hf-chip py-2 px-0.5 rounded-xl text-[10px] font-bold bg-white text-rose-600 border border-rose-200">Rusak</button>
+          <button type="button" data-hf="SERVIS" onclick="setHistoryFilter('SERVIS')" class="hf-chip py-2 px-0.5 rounded-xl text-[10px] font-bold bg-white text-emerald-800 border border-emerald-200">Servis</button>
+          <button type="button" data-hf="OPNAME" onclick="setHistoryFilter('OPNAME')" class="hf-chip py-2 px-0.5 rounded-xl text-[10px] font-bold bg-white text-amber-700 border border-amber-200">Opname</button>
+        </div>
       </div>
       <div id="history-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 md:gap-3"></div>
     </section>
@@ -623,7 +618,6 @@
           </div>
         </div>
 
-        <!-- Ringkasan Perhitungan Kasbon -->
         <div id="fph-calc-preview" class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3 text-xs text-slate-700 space-y-1">
           <div class="font-extrabold text-forest text-[11px] uppercase tracking-wider">Ringkasan Perhitungan Kasbon</div>
           <div class="grid grid-cols-3 gap-2 pt-1 text-center">
@@ -730,7 +724,6 @@
       <div class="flex items-center justify-between gap-2">
         <span id="detail-cat-badge" class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-forestSoft text-forest">FORESTO</span>
         <div class="flex items-center gap-1.5">
-          <!-- Revisi 1: Edit & Hapus pakai icon saja -->
           <button type="button" onclick="openEditItemModal(activeDetailItemId)" title="Edit Barang" aria-label="Edit Barang" class="w-9 h-9 rounded-full bg-forestSoft hover:bg-emerald-200/80 text-forest flex items-center justify-center transition">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
           </button>
@@ -774,7 +767,6 @@
       </div>
       <button type="button" id="btn-detail-repair" onclick="closeDetailModal(); setTimeout(() => openRepairModal(), 180);" class="hidden w-full py-2.5 rounded-xl bg-forestMid text-white text-xs font-bold">Selesai Servis</button>
 
-      <!-- Revisi 2: Riwayat barang di dalam Detail Barang -->
       <div class="pt-1 space-y-2">
         <div class="flex items-center justify-between">
           <h3 class="text-xs font-extrabold text-slate-800">Riwayat Barang Ini</h3>
@@ -867,7 +859,7 @@
     </form>
   </div>
 
-  <!-- MODAL: Masuk / Keluar (Revisi 3: foto opsional) -->
+  <!-- MODAL: Masuk / Keluar -->
   <div id="quick-modal" onclick="if(event.target===this) closeQuickModal()" class="hidden fixed inset-0 z-[60] bg-slate-900/50 flex items-center justify-center p-4 modal-backdrop">
     <form onsubmit="submitQuickTx(event)" class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3 modal-panel">
       <div class="flex items-center justify-between">
@@ -1142,7 +1134,6 @@
         </div>
       </div>
 
-      <!-- Fields FPB -->
       <div id="edit-surat-fpb-fields" class="hidden space-y-2.5">
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -1182,7 +1173,6 @@
         </div>
       </div>
 
-      <!-- Fields FPH -->
       <div id="edit-surat-fph-fields" class="hidden space-y-2.5">
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -1238,7 +1228,6 @@
         </div>
       </div>
 
-      <!-- Fields FCT -->
       <div id="edit-surat-fct-fields" class="hidden space-y-2.5">
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -1293,7 +1282,6 @@
       </div>
     </form>
   </div>
-
 
   <!-- MODAL: Batalkan / Hapus Riwayat Transaksi -->
   <div id="cancel-tx-modal" onclick="if(event.target===this) closeCancelTxModal()" class="hidden fixed inset-0 z-[78] bg-slate-900/60 flex items-center justify-center p-4 modal-backdrop">
@@ -1405,7 +1393,7 @@
     </div>
   </div>
 
-    <!-- MODAL: Preview & Cetak Surat Jalan / Berita Acara -->
+  <!-- MODAL: Preview & Cetak Surat Jalan / Berita Acara -->
   <div id="doc-modal" onclick="if(event.target===this) closeDocModal()" class="hidden fixed inset-0 z-[85] bg-slate-900/70 backdrop-blur-sm flex flex-col modal-backdrop">
     <div class="bg-forest text-white px-4 py-3 flex items-center justify-between gap-2 modal-panel">
       <div>
@@ -1471,7 +1459,6 @@
     </div>
   </nav>
 
-  
   <!-- MODAL KHUSUS OWNER: ACC / REVISI / TOLAK SURAT -->
   <div id="owner-approval-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
     <div class="modal-panel bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
@@ -1502,7 +1489,6 @@
           <textarea id="owner-note-input" rows="3" placeholder="Contoh: Nominal disetujui, cairkan tgl 1 / Mohon lampirkan estimasi biaya terbaru..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-forest/30 focus:border-forest"></textarea>
         </div>
 
-
         <div id="owner-sig-wrap" class="space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <label class="block text-[11px] font-bold text-slate-700">TTD / Paraf Digital Ibu Sherita</label>
@@ -1530,7 +1516,6 @@
   </div>
 
 <script>
-
     // === FULL ONLINE WEBAPP MODE (GOOGLE APPS SCRIPT) ===
     const API_URL = 'https://script.google.com/macros/s/AKfycbzNvV28nLnJ_pqKgwvOR4N16N0y2XG0EN7yLbbAc4t9gUadW9O1hinxUA18JrOZ_Ww/exec';
     let cloudSyncQueue = Promise.resolve();
@@ -1606,7 +1591,7 @@
       });
     }
 
-function normalizePhotoUrl(val) {
+    function normalizePhotoUrl(val) {
       if (!val) return '';
       const s = String(val).trim();
       if (!s || s === 'undefined' || s === 'null') return '';
@@ -1662,7 +1647,6 @@ function normalizePhotoUrl(val) {
         const cloudHistory = Array.isArray(data.history) ? data.history : [];
         const cloudSurat = Array.isArray(data.surat) ? data.surat : [];
 
-		// Full online: gunakan data dari Google Sheets + sinkronisasi foto
         const cloudOwnerSig = normalizePhotoUrl(data.ownerSignature || '');
         if (cloudOwnerSig) {
           try { localStorage.setItem(STORAGE_OWNER_SIG, cloudOwnerSig); } catch (e) {}
@@ -1709,23 +1693,7 @@ function normalizePhotoUrl(val) {
       return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
     }
 
-    // Revisi 4: Gambar barang saja (tanpa siluet orang)
-    const DEFAULT_ITEM_PHOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" rx="28" fill="#dcfce7"/><polygon points="120,48 188,84 188,162 120,198 52,162 52,84" fill="#ffffff" stroke="#14532d" stroke-width="9" stroke-linejoin="round"/><polyline points="52,84 120,120 188,84" fill="none" stroke="#14532d" stroke-width="9" stroke-linejoin="round"/><line x1="120" y1="120" x2="120" y2="198" stroke="#14532d" stroke-width="9"/><polygon points="86,66 154,102 188,84 120,48" fill="#bbf7d0" stroke="#14532d" stroke-width="7" stroke-linejoin="round"/></svg>');;
-
-    const DEFAULT_ITEMS = [
-      { id: 'f-1', code: 'FOR-001', name: 'Coffee Maker 5 Liter', category: 'FORESTO', satuan: 'Unit', stokBaik: 2, stokRusak: 0, lokasi: 'Bar Utama Forestopia', photo: DEFAULT_ITEM_PHOTO },
-      { id: 'f-2', code: 'FOR-002', name: 'Grinder Espresso', category: 'FORESTO', satuan: 'Unit', stokBaik: 2, stokRusak: 0, lokasi: 'Bar Utama Forestopia', photo: DEFAULT_ITEM_PHOTO },
-      { id: 'f-3', code: 'FOR-003', name: 'Dispenser Air Panas', category: 'FORESTO', satuan: 'Unit', stokBaik: 1, stokRusak: 1, lokasi: 'Area Coffee Corner', photo: DEFAULT_ITEM_PHOTO },
-      { id: 'l-1', code: 'LAD-001', name: 'Mesin Potong Rumput', category: 'LADANG', satuan: 'Unit', stokBaik: 3, stokRusak: 0, lokasi: 'Gudang Kebun', photo: DEFAULT_ITEM_PHOTO },
-      { id: 'v-1', code: 'VLA-001', name: 'Handuk Mandi Putih', category: 'VILLA', satuan: 'Pcs', stokBaik: 30, stokRusak: 1, lokasi: 'Housekeeping Store', photo: DEFAULT_ITEM_PHOTO }
-    ];
-
-    const SAMPLE_PHOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320"><rect width="480" height="320" fill="#f1f5f9"/><rect x="30" y="30" width="420" height="260" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/><rect x="190" y="75" width="100" height="74" rx="12" fill="none" stroke="#14532d" stroke-width="7"/><text x="240" y="192" font-family="Arial,sans-serif" font-size="20" font-weight="bold" fill="#14532d" text-anchor="middle">Bukti Foto Forestopia</text><text x="240" y="220" font-family="Arial,sans-serif" font-size="13" fill="#64748b" text-anchor="middle">Dokumentasi Kondisi Barang</text></svg>');
-
-    const DEFAULT_HISTORY = [
-      { id: 'h-1', docNo: 'BA-RSK/FOR/202612/001', party: 'Area Coffee Corner', refNo: '', createdAt: Date.now() - 3600 * 1000 * 6, date: getTodayISO(), type: 'RUSAK', itemId: 'f-3', itemCode: 'FOR-003', itemName: 'Dispenser Air Panas', category: 'FORESTO', qty: 1, satuan: 'Unit', staff: 'Daus', serviceability: 'Bisa Diservis', repairStatus: 'PENDING', note: 'Elemen pemanas lambat', photo: SAMPLE_PHOTO },
-      { id: 'h-2', docNo: 'SJ-OUT/FOR/202612/001', party: 'Tim Event Outdoor', refNo: 'EVT-012', createdAt: Date.now() - 3600 * 1000 * 48, date: '2026-12-27', type: 'KELUAR', itemId: 'f-1', itemCode: 'FOR-001', itemName: 'Coffee Maker 5 Liter', category: 'FORESTO', qty: 1, satuan: 'Unit', staff: 'Rina', note: 'Event outdoor', photo: '' }
-    ];
+    const DEFAULT_ITEM_PHOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" rx="28" fill="#dcfce7"/><polygon points="120,48 188,84 188,162 120,198 52,162 52,84" fill="#ffffff" stroke="#14532d" stroke-width="9" stroke-linejoin="round"/><polyline points="52,84 120,120 188,84" fill="none" stroke="#14532d" stroke-width="9" stroke-linejoin="round"/><line x1="120" y1="120" x2="120" y2="198" stroke="#14532d" stroke-width="9"/><polygon points="86,66 154,102 188,84 120,48" fill="#bbf7d0" stroke="#14532d" stroke-width="7" stroke-linejoin="round"/></svg>');
 
     function getDocPrefix(type) {
       if (type === 'MASUK') return 'SJ-IN';
@@ -1756,11 +1724,13 @@ function normalizePhotoUrl(val) {
       const dEl = document.getElementById('tx-date');
       if (el) el.value = generateDocNo(formTxType, dEl?.value || getTodayISO());
     }
-	function refreshNewItemDocNo() {
+
+    function refreshNewItemDocNo() {
       const el = document.getElementById('new-item-docno');
       const dEl = document.getElementById('new-item-date');
       if (el) el.value = generateDocNo('MASUK', dEl?.value || getTodayISO());
     }
+
     let items = [];
     let appHistory = [];
     let currentCategory = 'SEMUA';
@@ -1787,6 +1757,29 @@ function normalizePhotoUrl(val) {
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
+    function formatShortDate(val) {
+      if (!val) return '-';
+      const s = String(val);
+      return s.includes('T') ? s.split('T')[0] : s;
+    }
+
+    function isTxCancelled(tx) {
+      if (!tx) return false;
+      const cancelledFlag = tx.cancelled === true || String(tx.cancelled).toLowerCase() === 'true';
+      return cancelledFlag || Boolean(tx.cancelledAt);
+    }
+
+    function getDamageConditionLabel(tx) {
+      if (!tx || tx.type !== 'RUSAK') return '-';
+      if (tx.serviceability === 'Tidak Bisa' || tx.repairStatus === 'UNREPAIRABLE') {
+        return 'Tidak Bisa';
+      }
+      if (tx.serviceability === 'Bisa Diservis' || ['PENDING', 'SERVIS', 'DONE'].includes(tx.repairStatus)) {
+        return 'Bisa Diperbaiki';
+      }
+      return 'Bisa Diperbaiki';
+    }
+
     function parseDateToMs(dateStr) {
       const m = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
       if (!m) return Date.now();
@@ -1806,13 +1799,11 @@ function normalizePhotoUrl(val) {
     }
 
     function loadData() {
-      // Full online mode: data diambil langsung dari Google Sheets via pullFromCloud()
       items = [];
       appHistory = [];
     }
 
     function saveData() {
-      // Full online mode: simpan langsung ke Google Sheets
       scheduleFullCloudSync(150);
       return true;
     }
@@ -1859,7 +1850,6 @@ function normalizePhotoUrl(val) {
       document.getElementById('btn-mode-tx').className = 'py-2 rounded-xl text-xs font-bold ' + (isTx ? 'bg-forest text-white' : 'text-slate-600');
       document.getElementById('btn-mode-new').className = 'py-2 rounded-xl text-xs font-bold ' + (!isTx ? 'bg-forest text-white' : 'text-slate-600');
       if (isTx) populateItemSelect();
-      if (isTx) populateItemSelect();
       else {
         updateAutoCodePreview();
         const dEl = document.getElementById('new-item-date');
@@ -1900,7 +1890,6 @@ function normalizePhotoUrl(val) {
       const clr = document.getElementById('tx-item-search-clear');
       const q = (inp?.value || '').trim();
       if (clr) clr.classList.toggle('hidden', !q);
-      // Reset selected ID if user manually edits the text
       if (sel) sel.value = '';
       openTxDropdown();
       syncTxQtyMax();
@@ -1939,7 +1928,6 @@ function normalizePhotoUrl(val) {
       const sel = document.getElementById('tx-item-select');
       if (!dd) return;
       const rawQ = (inp?.value || '').trim();
-      // If current input matches the exact label of selected item, show all items so user can easily switch
       const selectedItem = sel?.value ? items.find(i => i.id === sel.value) : null;
       const q = (selectedItem && rawQ === formatTxItemLabel(selectedItem)) ? '' : rawQ.toLowerCase();
 
@@ -1990,7 +1978,6 @@ function normalizePhotoUrl(val) {
           if (clr) clr.classList.add('hidden');
         }
       } else if (items.length && !inp.value.trim()) {
-        // Default select first item if empty
         sel.value = items[0].id;
         inp.value = formatTxItemLabel(items[0]);
         if (clr) clr.classList.remove('hidden');
@@ -2054,8 +2041,8 @@ function normalizePhotoUrl(val) {
         if (!catOk) return false;
         if (!q) return true;
         return String(i.name ?? '').toLowerCase().includes(q)
-	  || String(i.code ?? '').toLowerCase().includes(q)
-	  || String(i.lokasi ?? '').toLowerCase().includes(q);
+          || String(i.code ?? '').toLowerCase().includes(q)
+          || String(i.lokasi ?? '').toLowerCase().includes(q);
       });
       document.getElementById('filter-status').textContent = `Menampilkan ${filtered.length} barang • ${currentCategory}`;
       const box = document.getElementById('inventory-list');
@@ -2117,7 +2104,7 @@ function normalizePhotoUrl(val) {
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-		  const scale = Math.min(1, 480 / img.width);
+          const scale = Math.min(1, 480 / img.width);
           canvas.width = Math.round(img.width * scale);
           canvas.height = Math.round(img.height * scale);
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
@@ -2378,6 +2365,7 @@ function normalizePhotoUrl(val) {
       refreshNewItemDocNo();
       openTxSuccessModal(newTx);
     }
+
     function renderDetailHistory(itemId) {
       const box = document.getElementById('detail-history-list');
       const countEl = document.getElementById('detail-history-count');
@@ -2389,14 +2377,17 @@ function normalizePhotoUrl(val) {
         return;
       }
       box.innerHTML = list.map(tx => {
+        const isCancelled = isTxCancelled(tx);
         const lockedDamage = tx.type === 'RUSAK' && (tx.repairStatus === 'SERVIS' || tx.repairStatus === 'DONE');
-        const canEdit = (tx.type === 'MASUK' || tx.type === 'KELUAR') && !lockedDamage;
+        const canEdit = !isCancelled && (tx.type === 'MASUK' || tx.type === 'KELUAR') && !lockedDamage;
         const within24h = isTxWithin24Hours(tx);
-        const editBtn = lockedDamage
-          ? '<span class="text-[10px] font-semibold text-slate-400 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-lg">Terkunci</span>'
-          : canEdit
-            ? `<button type="button" onclick="event.stopPropagation(); openEditTxModal('${escapeHtml(tx.id)}')" class="text-[10px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded-lg">${within24h ? 'Edit' : 'Edit (Admin)'}</button>`
-            : '';
+        const editBtn = isCancelled
+          ? '<span class="text-[10px] font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-lg">BATAL</span>'
+          : lockedDamage
+            ? '<span class="text-[10px] font-semibold text-slate-400 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-lg">Terkunci</span>'
+            : canEdit
+              ? `<button type="button" onclick="event.stopPropagation(); openEditTxModal('${escapeHtml(tx.id)}')" class="text-[10px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded-lg">${within24h ? 'Edit' : 'Edit (Admin)'}</button>`
+              : '';
         const photoBtn = tx.photo
           ? `<button type="button" onclick="event.stopPropagation(); openHistoryPhoto('${escapeHtml(tx.id)}')" class="text-[10px] font-bold text-forest bg-forestSoft hover:bg-emerald-200/70 px-2.5 py-1 rounded-lg">Foto</button>`
           : '';
@@ -2405,17 +2396,17 @@ function normalizePhotoUrl(val) {
         const partyLine = tx.party ? ` &bull; ${tx.type === 'MASUK' ? 'Dari' : tx.type === 'KELUAR' ? 'Tujuan' : 'Unit'}: <b class="text-slate-600">${escapeHtml(tx.party)}</b>` : '';
         const qtyPrefix = tx.type === 'MASUK' ? '+' : (tx.type === 'KELUAR' || tx.type === 'RUSAK') ? '-' : '';
         return `
-          <div onclick="openDocModal('${escapeHtml(tx.id)}')" class="bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-forest/40 p-2.5 cursor-pointer flex items-center justify-between gap-2.5 transition">
+          <div onclick="openDocModal('${escapeHtml(tx.id)}')" class="${isCancelled ? 'bg-rose-50/40 border-rose-200' : 'bg-slate-50 hover:bg-white border-slate-200'} rounded-2xl border hover:border-forest/40 p-2.5 cursor-pointer flex items-center justify-between gap-2.5 transition">
             <div class="min-w-0 flex-1 space-y-0.5">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-800">${escapeHtml(tx.type)}</span>
-                <span class="text-[10px] font-bold text-forest">${escapeHtml(docNo)}</span>
-                <span class="text-[10px] text-slate-400">&bull; ${escapeHtml(tx.date)}</span>
+                <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-800 ${isCancelled ? 'line-through text-rose-700' : ''}">${escapeHtml(isCancelled ? 'BATAL' : tx.type)}</span>
+                <span class="text-[10px] font-bold ${isCancelled ? 'text-slate-400 line-through' : 'text-forest'}">${escapeHtml(docNo)}</span>
+                <span class="text-[10px] text-slate-400">&bull; ${escapeHtml(formatShortDate(tx.date))}</span>
               </div>
               <div class="text-[10px] text-slate-500 truncate">Petugas: <b class="text-slate-700">${escapeHtml(tx.staff || '-')}</b>${partyLine}</div>
             </div>
             <div class="text-right shrink-0 flex flex-col items-end gap-1">
-              <span class="text-xs font-extrabold text-slate-900">${qtyPrefix}${tx.qty} ${escapeHtml(tx.satuan)}</span>
+              <span class="text-xs font-extrabold ${isCancelled ? 'text-rose-700 line-through' : 'text-slate-900'}">${qtyPrefix}${tx.qty} ${escapeHtml(tx.satuan)}</span>
               <div class="flex items-center gap-1">${docBtn}${photoBtn}${editBtn}</div>
             </div>
           </div>
@@ -2717,7 +2708,7 @@ function normalizePhotoUrl(val) {
         return;
       }
       box.innerHTML = filtered.map(tx => {
-        const isCancelled = !!tx.cancelled;
+        const isCancelled = isTxCancelled(tx);
         const lockedDamage = tx.type === 'RUSAK' && (tx.repairStatus === 'SERVIS' || tx.repairStatus === 'DONE');
         const canEdit = !isCancelled && (tx.type === 'MASUK' || tx.type === 'KELUAR') && !lockedDamage;
         const canCancel = !isCancelled && !lockedDamage && (tx.type === 'MASUK' || tx.type === 'KELUAR' || tx.type === 'RUSAK');
@@ -2749,18 +2740,18 @@ function normalizePhotoUrl(val) {
                   ? 'bg-forestSoft text-forest'
                   : 'bg-slate-100 text-slate-800';
         const partyLine = tx.party ? ` &bull; ${tx.type === 'MASUK' ? 'Dari' : tx.type === 'KELUAR' ? 'Tujuan' : 'Unit'}: <b class="text-slate-600">${escapeHtml(tx.party)}</b>` : '';
-		const noteStr = String(tx.note ?? '').trim();
-		const noteLine = (noteStr && noteStr !== '-')
-		  ? `<div class="text-[10px] text-slate-500 truncate">Catatan: ${escapeHtml(noteStr)}</div>`
-		  : '';
-		const cancelNote = isCancelled && tx.cancelReason ? `<div class="text-[10px] font-semibold text-rose-600 truncate">Alasan batal: ${escapeHtml(tx.cancelReason)}</div>` : '';
+        const noteStr = String(tx.note ?? '').trim();
+        const noteLine = (noteStr && noteStr !== '-')
+          ? `<div class="text-[10px] text-slate-500 truncate">Catatan: ${escapeHtml(noteStr)}</div>`
+          : '';
+        const cancelNote = isCancelled && tx.cancelReason ? `<div class="text-[10px] font-semibold text-rose-600 truncate">Alasan batal: ${escapeHtml(tx.cancelReason)}</div>` : '';
         return `
           <div onclick="openDocModal('${escapeHtml(tx.id)}')" class="${isCancelled ? 'bg-slate-50 opacity-80' : 'bg-white'} rounded-2xl border ${isCancelled ? 'border-rose-200' : 'border-slate-200'} p-3 shadow-sm hover:border-forest/40 cursor-pointer flex items-start justify-between gap-2.5 transition">
             <div class="min-w-0 flex-1 space-y-1">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md ${typeCls}">${escapeHtml(tx.type)}</span>
                 <span class="text-[10px] font-bold ${isCancelled ? 'text-slate-400 line-through' : 'text-forest'}">${escapeHtml(docNo)}</span>
-                <span class="text-[10px] text-slate-400">&bull; ${escapeHtml(tx.date)}</span>
+                <span class="text-[10px] text-slate-400">&bull; ${escapeHtml(formatShortDate(tx.date))}</span>
               </div>
               <div class="text-xs font-bold ${isCancelled ? 'text-slate-500 line-through' : 'text-slate-800'} truncate">${escapeHtml(tx.itemName)} <span class="text-[10px] font-semibold text-slate-500">(${tx.qty} ${escapeHtml(tx.satuan)})</span></div>
               ${noteLine}
@@ -2848,7 +2839,7 @@ function normalizePhotoUrl(val) {
       const within = isTxWithin24Hours(tx);
       document.getElementById('edit-tx-info').textContent = `${tx.type} • ${tx.itemCode} - ${tx.itemName}`;
       document.getElementById('edit-tx-qty').value = tx.qty;
-      document.getElementById('edit-tx-date').value = tx.date;
+      document.getElementById('edit-tx-date').value = formatShortDate(tx.date);
       document.getElementById('edit-tx-staff').value = tx.staff;
       document.getElementById('edit-tx-note').value = tx.note || '';
       const lockWrap = document.getElementById('edit-tx-lock-wrap');
@@ -2896,7 +2887,7 @@ function normalizePhotoUrl(val) {
     function openCancelTxModal(id) {
       const tx = appHistory.find(h => h.id === id);
       if (!tx) return;
-      if (tx.cancelled) {
+      if (isTxCancelled(tx)) {
         showToast('Transaksi ini sudah dibatalkan.', 'info');
         return;
       }
@@ -2907,10 +2898,13 @@ function normalizePhotoUrl(val) {
       }
       activeCancelTxId = tx.id;
       const docNo = tx.docNo || generateDocNo(tx.type, tx.date);
-      document.getElementById('cancel-tx-info').textContent = `${tx.type} • ${docNo} • ${tx.itemName} (${tx.qty} ${tx.satuan})`;
+      const infoText = tx.type === 'MASUK'
+        ? `${tx.type} • ${docNo} • ${tx.itemName} (${tx.qty} ${tx.satuan}) — akan dihapus permanen & stok dikembalikan`
+        : `${tx.type} • ${docNo} • ${tx.itemName} (${tx.qty} ${tx.satuan})`;
+      document.getElementById('cancel-tx-info').textContent = infoText;
       document.getElementById('cancel-tx-reason').value = '';
       document.getElementById('cancel-tx-password').value = '';
-      const defRadio = document.querySelector('input[name="cancel-tx-mode"][value="BATAL"]');
+      const defRadio = document.querySelector(`input[name="cancel-tx-mode"][value="${tx.type === 'MASUK' ? 'HAPUS' : 'BATAL'}"]`);
       if (defRadio) defRadio.checked = true;
       showModalAnimated('cancel-tx-modal');
     }
@@ -2952,12 +2946,18 @@ function normalizePhotoUrl(val) {
         }
       }
 
-      const mode = document.querySelector('input[name="cancel-tx-mode"]:checked')?.value || 'BATAL';
+      const selectedMode = document.querySelector('input[name="cancel-tx-mode"]:checked')?.value || 'BATAL';
+      const mode = tx.type === 'MASUK' ? 'HAPUS' : selectedMode;
       const reason = document.getElementById('cancel-tx-reason').value.trim();
 
       if (mode === 'HAPUS') {
         appHistory = appHistory.filter(h => h.id !== tx.id);
-        showToast('Riwayat dihapus permanen & stok dikembalikan.', 'success');
+        showToast(
+          tx.type === 'MASUK'
+            ? 'Barang masuk dihapus & stok dikembalikan.'
+            : 'Riwayat dihapus permanen & stok dikembalikan.',
+          'success'
+        );
       } else {
         tx.cancelled = true;
         tx.cancelledAt = Date.now();
@@ -3075,6 +3075,14 @@ function normalizePhotoUrl(val) {
       const good = list.reduce((s, i) => s + i.stokBaik, 0);
       const dmg = list.reduce((s, i) => s + i.stokRusak, 0);
       const txList = appHistory.filter(h => (h.type === 'KELUAR' || h.type === 'RUSAK' || h.type === 'SERVIS') && (cat === 'SEMUA' ? true : h.category === cat));
+      const dmgRows = txList.filter(t => t.type === 'RUSAK' && !isTxCancelled(t));
+      const canRepairQty = dmgRows
+        .filter(t => getDamageConditionLabel(t) === 'Bisa Diperbaiki')
+        .reduce((s, t) => s + (Number(t.qty) || 0), 0);
+      const unrepairableQty = dmgRows
+        .filter(t => getDamageConditionLabel(t) === 'Tidak Bisa')
+        .reduce((s, t) => s + (Number(t.qty) || 0), 0);
+
       document.getElementById('pdf-printable-area').innerHTML = `
         <table class="pdf-header-table"><tr>
           <td><div class="pdf-kicker">FORESTOPIA INVENTORY</div><div class="pdf-title">LAPORAN INVENTARIS FORESTOPIA</div><div class="pdf-subtitle">Rekapitulasi Stok &amp; Aktivitas</div></td>
@@ -3092,8 +3100,35 @@ function normalizePhotoUrl(val) {
           ${list.map(i => `<tr><td><b>${escapeHtml(i.code)}</b></td><td>${escapeHtml(i.name)}</td><td>${escapeHtml(i.category)}</td><td>${i.stokBaik}</td><td>${i.stokRusak}</td><td>${escapeHtml(i.satuan)}</td></tr>`).join('')}
         </tbody></table>
         <div class="pdf-section-title">2. Keluar, Rusak &amp; Servis</div>
-        <table class="pdf-data-table"><thead><tr><th>Tanggal</th><th>Barang</th><th>Jenis</th><th>Qty</th><th>Petugas</th><th>Keterangan</th></tr></thead><tbody>
-          ${txList.map(t => `<tr><td>${escapeHtml(t.date)}</td><td>${escapeHtml(t.itemName)}</td><td><span class="pdf-badge ${t.type === 'RUSAK' ? 'pdf-badge-rusak' : t.type === 'SERVIS' ? 'pdf-badge-servis' : 'pdf-badge-keluar'}">${escapeHtml(t.type)}</span></td><td>${t.qty}</td><td>${escapeHtml(t.staff)}</td><td>${escapeHtml(t.note || '-')}</td></tr>`).join('')}
+        <div style="font-size:9px;color:#475569;margin-bottom:6px;">
+          Rekap Rusak: <b>Bisa Diperbaiki: ${canRepairQty}</b> &bull; <b>Tidak Bisa: ${unrepairableQty}</b>
+        </div>
+        <table class="pdf-data-table"><thead><tr><th>Tanggal</th><th>Barang</th><th>Jenis</th><th>Kondisi</th><th>Qty</th><th>Petugas</th><th>Keterangan</th></tr></thead><tbody>
+          ${txList.map(t => {
+            const cancelled = isTxCancelled(t);
+            const cond = t.type === 'RUSAK' ? getDamageConditionLabel(t) : '-';
+            const condBadge = cancelled
+              ? '<span class="pdf-badge pdf-badge-batal">BATAL</span>'
+              : t.type === 'RUSAK'
+                ? `<span class="pdf-badge ${cond === 'Tidak Bisa' ? 'pdf-badge-rusak' : 'pdf-badge-servis'}">${escapeHtml(cond)}</span>`
+                : '-';
+            const typeBadge = cancelled
+              ? '<span class="pdf-badge pdf-badge-batal">BATAL</span>'
+              : `<span class="pdf-badge ${t.type === 'RUSAK' ? 'pdf-badge-rusak' : t.type === 'SERVIS' ? 'pdf-badge-servis' : 'pdf-badge-keluar'}">${escapeHtml(t.type)}</span>`;
+            const noteDisplay = cancelled
+              ? `BATAL (${escapeHtml(t.type)}): ${escapeHtml(t.cancelReason || 'Dibatalkan oleh admin')}`
+              : escapeHtml(t.note || '-');
+            const rowStyle = cancelled ? ' style="opacity:0.75;background:#fff1f2;"' : '';
+            return `<tr${rowStyle}>
+              <td>${escapeHtml(formatShortDate(t.date))}</td>
+              <td>${escapeHtml(t.itemName)}</td>
+              <td>${typeBadge}</td>
+              <td>${condBadge}</td>
+              <td style="${cancelled ? 'text-decoration:line-through;color:#991b1b;' : ''}">${t.qty}</td>
+              <td>${escapeHtml(t.staff || '-')}</td>
+              <td>${noteDisplay}</td>
+            </tr>`;
+          }).join('')}
         </tbody></table>
         <table class="pdf-sign-table"><tr>
           <td>Dibuat Oleh,<div class="pdf-sign-space"></div><div class="pdf-sign-line">Petugas</div></td>
@@ -3139,6 +3174,7 @@ function normalizePhotoUrl(val) {
       const docNo = tx.docNo || generateDocNo(tx.type, tx.date);
       const isMasuk = tx.type === 'MASUK';
       const isKeluar = tx.type === 'KELUAR';
+      const cancelled = isTxCancelled(tx);
       const titleMap = {
         MASUK: 'SURAT BUKTI BARANG MASUK',
         KELUAR: 'SURAT JALAN / BARANG KELUAR',
@@ -3151,8 +3187,22 @@ function normalizePhotoUrl(val) {
       const signLeft = isMasuk ? 'Pengirim / Supplier' : 'Diserahkan Oleh';
       const signMid = isMasuk ? 'Diterima Oleh (Petugas)' : 'Diterima Oleh';
 
+      const cancelBannerHtml = cancelled ? `
+        <div style="background:#fef2f2;border:1.5px solid #ef4444;border-radius:6px;padding:10px 12px;margin-bottom:14px;color:#991b1b;font-size:9.5px;">
+          <div style="font-weight:800;font-size:11px;letter-spacing:0.5px;text-transform:uppercase;">
+            STATUS: DIBATALKAN (BATAL)
+          </div>
+          <div style="margin-top:3px;">
+            <b>Alasan:</b> ${escapeHtml(tx.cancelReason || 'Dibatalkan oleh admin')}
+            ${tx.cancelledAt ? ` &bull; <b>Waktu:</b> ${escapeHtml(formatShortDate(new Date(Number(tx.cancelledAt)).toISOString()))}` : ''}
+          </div>
+        </div>
+      ` : '';
+
+      const itemStrike = cancelled ? ' style="text-decoration:line-through;color:#991b1b;"' : '';
+
       document.getElementById('doc-modal-title').textContent = docTitle;
-      document.getElementById('doc-modal-subtitle').textContent = `No. ${docNo}`;
+      document.getElementById('doc-modal-subtitle').textContent = `No. ${docNo}${cancelled ? ' • DIBATALKAN' : ''}`;
 
       document.getElementById('doc-printable-area').innerHTML = `
         <table class="pdf-header-table"><tr>
@@ -3163,10 +3213,12 @@ function normalizePhotoUrl(val) {
           </td>
           <td class="pdf-meta-cell">
             No. Surat: <b>${escapeHtml(docNo)}</b><br>
-            Tanggal: <b>${escapeHtml(tx.date)}</b><br>
+            Tanggal: <b>${escapeHtml(formatShortDate(tx.date))}</b><br>
             ${tx.refNo ? `No. PO / Ref: <b>${escapeHtml(tx.refNo)}</b>` : `Kategori: <b>${escapeHtml(tx.category || '-')}</b>`}
           </td>
         </tr></table>
+
+        ${cancelBannerHtml}
 
         <table style="width:100%;border-collapse:collapse;margin-bottom:14px;font-size:10px;">
           <tr>
@@ -3198,9 +3250,9 @@ function normalizePhotoUrl(val) {
             <tr>
               <td style="text-align:center;">1</td>
               <td><b>${escapeHtml(tx.itemCode)}</b></td>
-              <td>${escapeHtml(tx.itemName)}</td>
+              <td${itemStrike}>${escapeHtml(tx.itemName)}</td>
               <td>${escapeHtml(tx.category || '-')}</td>
-              <td style="text-align:center;font-weight:bold;">${tx.qty}</td>
+              <td style="text-align:center;font-weight:bold;${cancelled ? 'text-decoration:line-through;color:#991b1b;' : ''}">${tx.qty}</td>
               <td>${escapeHtml(tx.satuan || 'Unit')}</td>
             </tr>
           </tbody>
@@ -3253,19 +3305,16 @@ function normalizePhotoUrl(val) {
       }).from(el).save().finally(() => { txt.textContent = 'Unduh PDF'; });
     }
 
-
     const STORAGE_SURAT = 'forestopia_surat_list';
     let suratList = [];
     let currentSuratMode = 'FPB';
     let currentSuratFilter = 'SEMUA';
 
     function loadSuratData() {
-      // Full online mode: data surat diambil langsung dari Google Sheets
       suratList = [];
     }
 
     function saveSuratData() {
-      // Full online mode: simpan langsung ke Google Sheets
       scheduleFullCloudSync(150);
     }
 
@@ -3453,7 +3502,7 @@ function normalizePhotoUrl(val) {
       const titleMap = { FPB: 'Edit Surat Permintaan Barang', FPH: 'Edit Pengajuan Hutang / Kasbon', FCT: 'Edit Surat Cuti / Perizinan' };
       document.getElementById('edit-surat-title').textContent = titleMap[s.type] || 'Edit Surat';
       document.getElementById('edit-surat-docno').textContent = `No. ${s.docNo}`;
-      document.getElementById('edit-surat-date').value = s.date || getTodayISO();
+      document.getElementById('edit-surat-date').value = formatShortDate(s.date) || getTodayISO();
       document.getElementById('edit-surat-name').value = s.name || '';
       document.getElementById('edit-surat-reason').value = s.reason || '';
 
@@ -3471,19 +3520,20 @@ function normalizePhotoUrl(val) {
       } else if (s.type === 'FPH') {
         document.getElementById('edit-fph-nik').value = (s.nik && s.nik !== '-') ? s.nik : '';
         document.getElementById('edit-fph-role').value = s.role || '';
-        document.getElementById('edit-fph-join-date').value = (s.joinDate && s.joinDate !== '-') ? s.joinDate : '';
+        document.getElementById('edit-fph-join-date').value = (s.joinDate && s.joinDate !== '-') ? formatShortDate(s.joinDate) : '';
         document.getElementById('edit-fph-phone').value = (s.phone && s.phone !== '-') ? s.phone : '';
         document.getElementById('edit-fph-address').value = (s.address && s.address !== '-') ? s.address : '';
-        document.getElementById('edit-fph-amount').value = s.amount || formatNumId(s.totalNum || 0);
+        const amtNum = Number(s.totalNum) || parseInt(String(s.amount || '0').replace(/\D/g, ''), 10) || 0;
+        document.getElementById('edit-fph-amount').value = amtNum ? formatNumId(amtNum) : '';
         document.getElementById('edit-fph-months').value = String(s.months || 1);
         document.getElementById('edit-fph-method').value = s.method || 'Potong gaji';
-        document.getElementById('edit-fph-due').value = (s.due && s.due !== '-') ? s.due : '';
+        document.getElementById('edit-fph-due').value = (s.due && s.due !== '-') ? formatShortDate(s.due) : '';
         document.getElementById('edit-surat-reason-label').textContent = 'Keperluan *';
       } else if (s.type === 'FCT') {
         document.getElementById('edit-fct-role').value = s.role || '';
         document.getElementById('edit-fct-type').value = s.leaveType || 'Cuti Tahunan';
-        document.getElementById('edit-fct-start').value = s.start || getTodayISO();
-        document.getElementById('edit-fct-end').value = s.end || getTodayISO();
+        document.getElementById('edit-fct-start').value = formatShortDate(s.start) || getTodayISO();
+        document.getElementById('edit-fct-end').value = formatShortDate(s.end) || getTodayISO();
         document.getElementById('edit-fct-backup').value = (s.backup && s.backup !== '-') ? s.backup : '';
         document.getElementById('edit-surat-reason-label').textContent = 'Alasan Cuti / Izin *';
       }
@@ -3507,7 +3557,7 @@ function normalizePhotoUrl(val) {
         s.dept = document.getElementById('edit-fpb-dept').value;
         s.urgency = document.getElementById('edit-fpb-urgency').value;
         s.item = document.getElementById('edit-fpb-item').value.trim();
-        s.qty = Math.max(1, parseInt(document.getElementById('edit-fpb-qty').value, 10) || 1);
+        s.qty = parseInt(document.getElementById('edit-fpb-qty').value, 10) || 1;
         s.unit = document.getElementById('edit-fpb-unit').value;
       } else if (s.type === 'FPH') {
         s.nik = document.getElementById('edit-fph-nik').value.trim() || '-';
@@ -3520,20 +3570,20 @@ function normalizePhotoUrl(val) {
         const months = Math.max(1, parseInt(document.getElementById('edit-fph-months').value, 10) || 1);
         const monthlyNum = totalNum > 0 ? Math.ceil(totalNum / months) : 0;
         const method = document.getElementById('edit-fph-method').value || 'Potong gaji';
-        s.totalNum = totalNum;
         s.amount = formatNumId(totalNum);
+        s.totalNum = totalNum;
         s.months = months;
         s.monthly = formatNumId(monthlyNum);
         s.method = method;
         s.tenor = `${months} bulan (${method})`;
         s.due = document.getElementById('edit-fph-due').value || '-';
       } else if (s.type === 'FCT') {
-        s.role = document.getElementById('edit-fct-role').value.trim();
-        s.leaveType = document.getElementById('edit-fct-type').value;
         const start = document.getElementById('edit-fct-start').value;
         const end = document.getElementById('edit-fct-end').value;
         const diff = Math.floor((new Date(end) - new Date(start)) / (1000 * 60 * 60 * 24)) + 1;
         if (diff <= 0) { showToast('Tanggal selesai harus setelah tanggal mulai.', 'error'); return; }
+        s.role = document.getElementById('edit-fct-role').value.trim();
+        s.leaveType = document.getElementById('edit-fct-type').value;
         s.start = start;
         s.end = end;
         s.days = `${diff} hari`;
@@ -3546,130 +3596,141 @@ function normalizePhotoUrl(val) {
       showToast('Perubahan surat tersimpan.', 'success');
     }
 
-
-    const OWNER_APPROVAL_PASS = 'sherita912';
-    const STORAGE_OWNER_SIG = 'ttd_ibu_sherita';
-    let ownerSigDrawing = false;
-    let ownerSigHasInk = false;
+    // === PERSetujuan KHUSUS OWNER (ACC / REVISI / TOLAK) ===
+    const OWNER_PASSWORD = 'sheritaowner';
+    const STORAGE_OWNER_SIG = 'forestopia_owner_sig';
+    let activeOwnerSuratId = null;
+    let ownerSigHasDrawn = false;
     let ownerSigInitialized = false;
+
+    function getOwnerSigData() {
+      const s = suratList.find(x => x.id === activeOwnerSuratId);
+      const fromSurat = normalizePhotoUrl(s?.ownerSignature || '');
+      if (fromSurat) return fromSurat;
+      return normalizePhotoUrl(localStorage.getItem(STORAGE_OWNER_SIG) || '');
+    }
 
     function initOwnerSigCanvas() {
       const canvas = document.getElementById('owner-sig-canvas');
       if (!canvas || ownerSigInitialized) return;
       ownerSigInitialized = true;
       const ctx = canvas.getContext('2d');
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 2.6;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.strokeStyle = '#111827';
+      ctx.strokeStyle = '#0f172a';
 
-      const getPos = (e) => {
+      let drawing = false;
+      let lastX = 0;
+      let lastY = 0;
+
+      function getPos(ev) {
         const rect = canvas.getBoundingClientRect();
-        const cx = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
-        const cy = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
-        return {
-          x: (cx - rect.left) * (canvas.width / rect.width),
-          y: (cy - rect.top) * (canvas.height / rect.height)
-        };
-      };
+        const clientX = ev.touches && ev.touches.length ? ev.touches[0].clientX : ev.clientX;
+        const clientY = ev.touches && ev.touches.length ? ev.touches[0].clientY : ev.clientY;
+        const scaleX = canvas.width / Math.max(1, rect.width);
+        const scaleY = canvas.height / Math.max(1, rect.height);
+        return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
+      }
 
-      const start = (e) => {
-        e.preventDefault();
-        ownerSigDrawing = true;
-        ownerSigHasInk = true;
+      function startDraw(ev) {
+        ev.preventDefault();
+        const p = getPos(ev);
+        drawing = true;
+        lastX = p.x;
+        lastY = p.y;
+        ownerSigHasDrawn = true;
         document.getElementById('owner-sig-hint')?.classList.add('hidden');
-        const p = getPos(e);
         ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-      };
-      const move = (e) => {
-        if (!ownerSigDrawing) return;
-        e.preventDefault();
-        const p = getPos(e);
+        ctx.arc(p.x, p.y, 1.3, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+      }
+
+      function moveDraw(ev) {
+        if (!drawing) return;
+        ev.preventDefault();
+        const p = getPos(ev);
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
         ctx.lineTo(p.x, p.y);
         ctx.stroke();
-      };
-      const end = () => { ownerSigDrawing = false; };
+        lastX = p.x;
+        lastY = p.y;
+      }
 
-      canvas.addEventListener('mousedown', start);
-      canvas.addEventListener('mousemove', move);
-      window.addEventListener('mouseup', end);
-      canvas.addEventListener('touchstart', start, { passive: false });
-      canvas.addEventListener('touchmove', move, { passive: false });
-      window.addEventListener('touchend', end);
+      function endDraw() { drawing = false; }
+
+      canvas.addEventListener('pointerdown', startDraw, { passive: false });
+      canvas.addEventListener('pointermove', moveDraw, { passive: false });
+      window.addEventListener('pointerup', endDraw);
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      window.addEventListener('touchend', endDraw);
     }
 
     function clearOwnerSigCanvas() {
       const canvas = document.getElementById('owner-sig-canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ownerSigHasInk = false;
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      ownerSigHasDrawn = false;
       document.getElementById('owner-sig-hint')?.classList.remove('hidden');
     }
 
-	  function getOwnerSigSpaceHtml(s) {
-      if (s.ownerStatus !== 'ACC') return '';
-      const imgSrc = normalizePhotoUrl(s.ownerSignature) || normalizePhotoUrl(localStorage.getItem(STORAGE_OWNER_SIG) || '');
-      if (!imgSrc) return '';
-      return `<img src="${escapeHtml(imgSrc)}" alt="TTD Ibu Sherita" class="pdf-sign-img" />`;
+    function loadSavedOwnerSigIntoCanvas() {
+      initOwnerSigCanvas();
+      clearOwnerSigCanvas();
+      const saved = getOwnerSigData();
+      const noteEl = document.getElementById('owner-sig-saved-note');
+      if (!saved) {
+        noteEl?.classList.add('hidden');
+        return;
+      }
+      const canvas = document.getElementById('owner-sig-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      img.onload = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const ratio = Math.min(canvas.width / img.width, canvas.height / img.height);
+        const w = img.width * ratio;
+        const h = img.height * ratio;
+        ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+        document.getElementById('owner-sig-hint')?.classList.add('hidden');
+        noteEl?.classList.remove('hidden');
+      };
+      img.src = saved;
     }
-    let activeOwnerSuratId = null;
 
-    function getSuratStatusMeta(status) {
-      if (status === 'ACC') {
-        return { label: 'ACC Owner', badgeCls: 'bg-emerald-50 text-emerald-800 border border-emerald-200', bg: '#ecfdf5', border: '#6ee7b7', text: '#065f46' };
-      }
-      if (status === 'REVISI') {
-        return { label: 'Perlu Revisi', badgeCls: 'bg-amber-50 text-amber-800 border border-amber-300', bg: '#fffbeb', border: '#fcd34d', text: '#92400e' };
-      }
-      if (status === 'DITOLAK') {
-        return { label: 'Ditolak Owner', badgeCls: 'bg-rose-50 text-rose-700 border border-rose-200', bg: '#fff1f2', border: '#fda4af', text: '#9f1239' };
-      }
-      return { label: 'Menunggu ACC', badgeCls: 'bg-slate-100 text-slate-600 border border-slate-200', bg: '#f8fafc', border: '#cbd5e1', text: '#334155' };
-    }
-
-    function buildOwnerPdfBox(s) {
-      const meta = getSuratStatusMeta(s.ownerStatus);
-      const timeInfo = s.ownerUpdatedAt ? ` &bull; ${escapeHtml(s.ownerUpdatedAt)}` : '';
-      const noteText = s.ownerNote ? escapeHtml(s.ownerNote) : '<i>Tidak ada catatan tambahan dari Owner.</i>';
-      return `
-        <div style="background:${meta.bg};border:1px solid ${meta.border};border-radius:6px;padding:9px 12px;margin-bottom:14px;font-size:9.5px;color:${meta.text};">
-          <div style="font-weight:800;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:3px;">
-            Keputusan Owner: ${escapeHtml(meta.label)}${timeInfo}
-          </div>
-          <div><b>Catatan Owner:</b> ${noteText}</div>
-        </div>
-      `;
+    function getOwnerApprovalBadge(s) {
+      const st = String(s?.ownerStatus || '').toUpperCase();
+      if (st === 'ACC') return '<span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">ACC OWNER</span>';
+      if (st === 'REVISI') return '<span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200">REVISI OWNER</span>';
+      if (st === 'DITOLAK') return '<span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-200">DITOLAK OWNER</span>';
+      return '<span class="text-[9px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-500">MENUNGGU ACC</span>';
     }
 
     function openOwnerApprovalModal(id) {
       const s = suratList.find(x => x.id === id);
       if (!s) return;
-      activeOwnerSuratId = id;
-      const labelMap = { FPB: 'Permintaan Barang', FPH: 'Hutang / Kasbon', FCT: 'Cuti Karyawan' };
-      const meta = getSuratStatusMeta(s.ownerStatus);
+      activeOwnerSuratId = s.id;
+      const typeLabel = s.type === 'FPB' ? 'Permintaan Barang' : s.type === 'FPH' ? 'Pengajuan Hutang' : 'Cuti Karyawan';
+      const extra = s.type === 'FPH' ? ` &bull; Rp ${escapeHtml(s.amount || '0')}` : s.type === 'FPB' ? ` &bull; ${escapeHtml(s.item || '')} (${s.qty})` : ` &bull; ${escapeHtml(s.days || '')}`;
       document.getElementById('owner-approval-summary').innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <span class="font-extrabold text-forest">${escapeHtml(labelMap[s.type] || s.type)} &bull; ${escapeHtml(s.docNo)}</span>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${meta.badgeCls}">${escapeHtml(meta.label)}</span>
-        </div>
-        <div class="text-slate-700 font-semibold">${escapeHtml(s.name)} (${escapeHtml(s.date)})</div>
+        <div class="font-extrabold text-forest">${escapeHtml(s.docNo)} &bull; ${typeLabel}</div>
+        <div class="text-slate-700 font-semibold">${escapeHtml(s.name)}${extra}</div>
+        <div class="text-slate-500 text-[11px]">${escapeHtml(s.reason || '-')}</div>
       `;
-      selectOwnerDecision(s.ownerStatus || 'ACC');
       document.getElementById('owner-note-input').value = s.ownerNote || '';
       document.getElementById('owner-password-input').value = '';
       const errEl = document.getElementById('owner-error-msg');
-      errEl.textContent = '';
       errEl.classList.add('hidden');
+      errEl.textContent = '';
+      selectOwnerDecision(s.ownerStatus || 'ACC');
+      loadSavedOwnerSigIntoCanvas();
       showModalAnimated('owner-approval-modal');
-      setTimeout(() => {
-        initOwnerSigCanvas();
-        clearOwnerSigCanvas();
-        const saved = localStorage.getItem(STORAGE_OWNER_SIG);
-        const noteEl = document.getElementById('owner-sig-saved-note');
-        if (noteEl) noteEl.classList.toggle('hidden', !saved);
-      }, 60);
     }
 
     function closeOwnerApprovalModal() {
@@ -3677,108 +3738,102 @@ function normalizePhotoUrl(val) {
       hideModalAnimated('owner-approval-modal');
     }
 
-    function selectOwnerDecision(dec) {
-      document.getElementById('owner-decision-value').value = dec;
+    function selectOwnerDecision(decision) {
+      document.getElementById('owner-decision-value').value = decision;
       const reqEl = document.getElementById('owner-note-req');
       if (reqEl) {
-        reqEl.textContent = dec === 'ACC' ? '(opsional untuk ACC)' : '(wajib diisi)';
+        reqEl.textContent = decision === 'ACC' ? '(opsional untuk ACC)' : '(disarankan / wajib diisi)';
+        reqEl.className = decision === 'ACC' ? 'text-slate-400 font-normal' : 'text-rose-600 font-bold';
       }
-      const sigWrap = document.getElementById('owner-sig-wrap');
-      if (sigWrap) sigWrap.classList.toggle('hidden', dec !== 'ACC');
-      const btnMap = {
-        ACC: { id: 'owner-btn-acc', active: 'ring-2 ring-emerald-500 bg-emerald-600 text-white border-emerald-600', idle: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
-        REVISI: { id: 'owner-btn-revisi', active: 'ring-2 ring-amber-500 bg-amber-500 text-white border-amber-500', idle: 'bg-amber-50 text-amber-800 border-amber-200' },
-        DITOLAK: { id: 'owner-btn-tolak', active: 'ring-2 ring-rose-500 bg-rose-600 text-white border-rose-600', idle: 'bg-rose-50 text-rose-800 border-rose-200' }
+      const map = {
+        ACC: 'owner-btn-acc',
+        REVISI: 'owner-btn-revisi',
+        DITOLAK: 'owner-btn-tolak'
       };
-      Object.entries(btnMap).forEach(([key, cfg]) => {
-        const el = document.getElementById(cfg.id);
-        if (!el) return;
-        el.className = 'owner-dec-btn px-2 py-2.5 rounded-xl border text-xs font-extrabold transition ' + (key === dec ? cfg.active : cfg.idle);
+      Object.entries(map).forEach(([k, btnId]) => {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        if (k === decision) {
+          btn.classList.add('ring-2', 'ring-offset-1', 'ring-slate-900', 'scale-[1.02]');
+        } else {
+          btn.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-900', 'scale-[1.02]');
+        }
       });
     }
 
     function submitOwnerApproval() {
-      const errEl = document.getElementById('owner-error-msg');
-      const pass = document.getElementById('owner-password-input').value;
-      const dec = document.getElementById('owner-decision-value').value;
-      const note = document.getElementById('owner-note-input').value.trim();
-
-      if (pass !== OWNER_APPROVAL_PASS) {
-        errEl.textContent = 'Password khusus Owner salah.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-      if ((dec === 'REVISI' || dec === 'DITOLAK') && !note) {
-        errEl.textContent = 'Catatan tambahan dari Owner wajib diisi untuk Revisi atau Tolak.';
-        errEl.classList.remove('hidden');
-        return;
-      }
       const s = suratList.find(x => x.id === activeOwnerSuratId);
       if (!s) return;
-
-      const now = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      if (dec === 'ACC') {
-        const canvas = document.getElementById('owner-sig-canvas');
-        if (ownerSigHasInk && canvas) {
-          const dataUrl = canvas.toDataURL('image/png');
-          localStorage.setItem(STORAGE_OWNER_SIG, dataUrl);
-          s.ownerSignature = dataUrl;
-        } else {
-          const existingSig = localStorage.getItem(STORAGE_OWNER_SIG) || '';
-          if (existingSig) s.ownerSignature = existingSig;
-        }
+      const pw = document.getElementById('owner-password-input').value;
+      const errEl = document.getElementById('owner-error-msg');
+      if (pw !== OWNER_PASSWORD) {
+        errEl.textContent = 'Password owner salah. Akses ditolak.';
+        errEl.classList.remove('hidden');
+        return;
       }
-      s.ownerStatus = dec;
+      const decision = document.getElementById('owner-decision-value').value || 'ACC';
+      const note = document.getElementById('owner-note-input').value.trim();
+      if ((decision === 'REVISI' || decision === 'DITOLAK') && !note) {
+        errEl.textContent = `Mohon isi catatan alasan untuk keputusan ${decision}.`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+      const canvas = document.getElementById('owner-sig-canvas');
+      let sigData = getOwnerSigData();
+      if (ownerSigHasDrawn && canvas) {
+        sigData = canvas.toDataURL('image/png');
+        try { localStorage.setItem(STORAGE_OWNER_SIG, sigData); } catch (e) {}
+      }
+      s.ownerStatus = decision;
       s.ownerNote = note;
-      s.ownerUpdatedAt = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
-
+      s.ownerBy = 'Ibu Sherita (Owner)';
+      s.ownerAt = new Date().toISOString();
+      if (sigData) s.ownerSignature = sigData;
       saveSuratData();
       renderSuratList();
       closeOwnerApprovalModal();
-      showToast(`Status surat diperbarui: ${getSuratStatusMeta(dec).label}`, 'success');
+      showToast(`Keputusan Owner (${decision}) tersimpan.`, 'success');
+      openSuratDocModal(s.id);
     }
 
     function renderSuratList() {
       const box = document.getElementById('surat-history-list');
       if (!box) return;
-      const filtered = currentSuratFilter === 'SEMUA' ? suratList : suratList.filter(s => s.type === currentSuratFilter);
-      if (!filtered.length) {
-        box.innerHTML = '<div class="md:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-400">Belum ada pengajuan surat.</div>';
+      const list = suratList.filter(s => currentSuratFilter === 'SEMUA' ? true : s.type === currentSuratFilter);
+      if (!list.length) {
+        box.innerHTML = '<div class="md:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-400">Belum ada surat pada kategori ini.</div>';
         return;
       }
-      const labelMap = { FPB: 'Permintaan Barang', FPH: 'Hutang / Kasbon', FCT: 'Cuti Karyawan' };
-      const clsMap = { FPB: 'bg-forestSoft text-forest', FPH: 'bg-amber-50 text-amber-800 border border-amber-200', FCT: 'bg-sky-50 text-sky-800 border border-sky-200' };
-      box.innerHTML = filtered.map(s => {
+      const labelMap = { FPB: 'Permintaan Barang', FPH: 'Pengajuan Hutang', FCT: 'Cuti Karyawan' };
+      box.innerHTML = list.map(s => {
         const sub = s.type === 'FPB'
-          ? `${s.item} (${s.qty} ${s.unit})`
+          ? `${escapeHtml(s.item)} (${s.qty} ${escapeHtml(s.unit)}) • ${escapeHtml(s.dept)}`
           : s.type === 'FPH'
-            ? `Rp ${s.amount} • ${s.tenor}`
-            : `${s.leaveType} • ${s.days} (${s.start})`;
-        const statusMeta = getSuratStatusMeta(s.ownerStatus);
+            ? `Rp ${escapeHtml(s.amount)} • Cicilan Rp ${escapeHtml(s.monthly || s.amount)}/bln (${escapeHtml(s.tenor)})`
+            : `${escapeHtml(s.leaveType)} • ${escapeHtml(s.days)} (${escapeHtml(formatShortDate(s.start))} s/d ${escapeHtml(formatShortDate(s.end))})`;
         const ownerNoteHtml = s.ownerNote
-          ? `<div class="mt-1 px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-[10px] text-slate-600"><span class="font-bold text-slate-700">Note Owner:</span> ${escapeHtml(s.ownerNote)}</div>`
+          ? `<div class="text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1 truncate">Catatan Owner: ${escapeHtml(s.ownerNote)}</div>`
           : '';
         return `
           <div onclick="openSuratDocModal('${escapeHtml(s.id)}')" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm hover:border-forest/40 cursor-pointer flex items-start justify-between gap-2.5 transition">
-            <div class="min-w-0 flex-1 space-y-1">
+            <div class="min-w-0 flex-1 space-y-0.5">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md ${clsMap[s.type] || 'bg-slate-100 text-slate-700'}">${escapeHtml(labelMap[s.type] || s.type)}</span>
-                <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md ${statusMeta.badgeCls}">${escapeHtml(statusMeta.label)}</span>
-                <span class="text-[10px] font-bold text-forest">${escapeHtml(s.docNo)}</span>
-                <span class="text-[10px] text-slate-400">&bull; ${escapeHtml(s.date)}</span>
+                <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-forestSoft text-forest">${escapeHtml(labelMap[s.type] || s.type)}</span>
+                ${getOwnerApprovalBadge(s)}
+                <span class="text-[10px] font-bold text-slate-700">${escapeHtml(s.docNo)}</span>
+                <span class="text-[10px] text-slate-400">&bull; ${escapeHtml(formatShortDate(s.date))}</span>
               </div>
-              <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(s.name)}</div>
-              <div class="text-[10px] text-slate-500 truncate">${escapeHtml(sub)}</div>
+              <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(s.name)}</div>
+              <div class="text-[10px] text-slate-500 truncate">${sub}</div>
               ${ownerNoteHtml}
             </div>
             <div class="flex flex-col items-end gap-1 shrink-0">
               <div class="flex items-center gap-1">
-                <button type="button" onclick="event.stopPropagation(); openOwnerApprovalModal('${escapeHtml(s.id)}')" class="text-[10px] font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-2 py-1 rounded-lg">Owner</button>
                 <button type="button" onclick="event.stopPropagation(); openSuratDocModal('${escapeHtml(s.id)}')" class="text-[10px] font-bold text-white bg-forest hover:bg-forestMid px-2.5 py-1 rounded-lg">Surat</button>
                 <button type="button" onclick="event.stopPropagation(); openEditSuratModal('${escapeHtml(s.id)}')" class="text-[10px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 px-2 py-1 rounded-lg">Edit</button>
+                <button type="button" onclick="event.stopPropagation(); deleteSuratRecord('${escapeHtml(s.id)}')" class="text-[10px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-lg">Hapus</button>
               </div>
-              <button type="button" onclick="event.stopPropagation(); deleteSuratRecord('${escapeHtml(s.id)}')" class="text-[10px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2 py-0.5 rounded-lg">Hapus</button>
+              <button type="button" onclick="event.stopPropagation(); openOwnerApprovalModal('${escapeHtml(s.id)}')" class="text-[10px] font-extrabold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-2.5 py-1 rounded-lg">ACC / Catatan Owner</button>
             </div>
           </div>
         `;
@@ -3788,125 +3843,146 @@ function normalizePhotoUrl(val) {
     function openSuratDocModal(id) {
       const s = suratList.find(x => x.id === id);
       if (!s) return;
-      activeDocTxId = null;
-      let title = 'SURAT PERMOHONAN', bodyHtml = '', signHtml = '';
-      if (s.type === 'FPB') {
-        title = 'SURAT PERMINTAAN BARANG';
-        bodyHtml = `
-          <table class="pdf-data-table"><thead><tr><th style="width:10%;text-align:center;">No</th><th style="width:45%;">Nama Barang</th><th style="width:15%;text-align:center;">Qty</th><th style="width:15%;">Satuan</th><th style="width:15%;">Urgensi</th></tr></thead>
-          <tbody><tr><td style="text-align:center;">1</td><td><b>${escapeHtml(s.item)}</b></td><td style="text-align:center;">${s.qty}</td><td>${escapeHtml(s.unit)}</td><td>${escapeHtml(s.urgency)}</td></tr></tbody></table>
-          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;padding:10px 12px;margin-bottom:18px;font-size:9.5px;"><b>Departemen / Area:</b> ${escapeHtml(s.dept)}<br><b>Alasan / Kebutuhan:</b> ${escapeHtml(s.reason)}</div>`;
-        signHtml = `<td>Pemohon,<div class="pdf-sign-space"></div><div class="pdf-sign-line">${escapeHtml(s.name)}</div></td><td>Mengetahui,<div class="pdf-sign-space"></div><div class="pdf-sign-line">Supervisor</div></td><td>Menyetujui,<div class="pdf-sign-space">${getOwnerSigSpaceHtml(s)}</div><div class="pdf-sign-line">Ibu Sherita</div></td>`;
-      } else if (s.type === 'FPH') {
-        title = 'SURAT PENGAJUAN HUTANG / KASBON';
-        const monthsVal = s.months || 1;
-        const monthlyVal = s.monthly || s.amount;
-        bodyHtml = `
-          <div class="pdf-section-title" style="margin-top:4px;">1. Data Karyawan Pemohon</div>
-          <table class="pdf-data-table" style="margin-bottom:12px;">
-            <tbody>
-              <tr>
-                <td style="width:24%;background:#f8fafc;"><b>Nama Lengkap</b></td><td style="width:26%;">${escapeHtml(s.name)}</td>
-                <td style="width:24%;background:#f8fafc;"><b>No. Rek Karyawan</b></td><td style="width:26%;">${escapeHtml(s.nik || '-')}</td>
-              </tr>
-              <tr>
-                <td style="background:#f8fafc;"><b>Jabatan / Area</b></td><td>${escapeHtml(s.role)}</td>
-                <td style="background:#f8fafc;"><b>Mulai Bekerja Sejak</b></td><td>${escapeHtml(s.joinDate || '-')}</td>
-              </tr>
-              <tr>
-                <td style="background:#f8fafc;"><b>No. HP / WhatsApp</b></td><td>${escapeHtml(s.phone || '-')}</td>
-                <td style="background:#f8fafc;"><b>Alamat Domisili</b></td><td>${escapeHtml(s.address || '-')}</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div class="pdf-section-title">2. Rincian Perhitungan Kasbon / Pinjaman</div>
-          <table class="pdf-data-table" style="margin-bottom:12px;">
-            <thead>
-              <tr>
-                <th style="width:28%;">Total Pinjaman</th>
-                <th style="width:18%;text-align:center;">Lama Cicilan</th>
-                <th style="width:26%;">Cicilan / Bulan</th>
-                <th style="width:28%;">Jatuh Tempo / Metode</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td style="font-size:10.5px;"><b>Rp ${escapeHtml(s.amount)}</b></td>
-                <td style="text-align:center;"><b>${escapeHtml(String(monthsVal))} Bulan</b></td>
-                <td style="font-size:10.5px;color:#14532d;"><b>Rp ${escapeHtml(monthlyVal)} / bln</b></td>
-                <td>${escapeHtml(s.due || '-')}<br><span style="color:#64748b;font-size:8.5px;">${escapeHtml(s.method || 'Potong gaji')}</span></td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;padding:9px 12px;margin-bottom:10px;font-size:9.5px;line-height:1.6;">
-            <b>Keperluan:</b> ${escapeHtml(s.reason)}<br>
-            <i>Saya menyatakan data di atas benar serta bersedia dan sanggup mengembalikan pinjaman tersebut sebesar <b>Rp ${escapeHtml(monthlyVal)}</b> setiap bulan selama <b>${escapeHtml(String(monthsVal))} bulan</b> sesuai skema yang telah disetujui.</i>
-          </div>
-
-          <div style="background:#ecfdf5;border:1px solid #6ee7b7;border-radius:4px;padding:9px 12px;margin-bottom:16px;font-size:9.5px;color:#065f46;">
-            <b>Catatan Pembayaran:</b> Pembayaran melalui <b>Bank BCA 0063591995 a/n Tiffany Sherita Suparman</b> / pembayaran cash.
-          </div>`;
-        signHtml = `<td>Pemohon,<div class="pdf-sign-space"></div><div class="pdf-sign-line">${escapeHtml(s.name)}</div></td><td>HRD / Keuangan,<div class="pdf-sign-space"></div><div class="pdf-sign-line">( ________________ )</div></td><td>Menyetujui,<div class="pdf-sign-space">${getOwnerSigSpaceHtml(s)}</div><div class="pdf-sign-line">Ibu Sherita</div></td>`;
-      } else {
-        title = 'SURAT PERMOHONAN CUTI KARYAWAN';
-        bodyHtml = `
-          <div style="font-size:10px;line-height:1.7;margin-bottom:14px;">
-            Saya yang bertanda tangan di bawah ini:<br>
-            <b>Nama:</b> ${escapeHtml(s.name)} &nbsp;|&nbsp; <b>Jabatan/Area:</b> ${escapeHtml(s.role)}<br>
-            Mengajukan <b>${escapeHtml(s.leaveType)}</b> selama <b>${escapeHtml(s.days)}</b>, terhitung mulai tanggal <b>${escapeHtml(s.start)}</b> sampai dengan <b>${escapeHtml(s.end)}</b>.<br>
-            <b>Rekan Pengganti / Backup:</b> ${escapeHtml(s.backup)}
-          </div>
-          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;padding:10px 12px;margin-bottom:18px;font-size:9.5px;"><b>Alasan Cuti / Izin:</b> ${escapeHtml(s.reason)}</div>`;
-        signHtml = `<td>Pemohon,<div class="pdf-sign-space"></div><div class="pdf-sign-line">${escapeHtml(s.name)}</div></td><td>Atasan Langsung / HRD,<div class="pdf-sign-space"></div><div class="pdf-sign-line">( ________________ )</div></td><td>Menyetujui,<div class="pdf-sign-space">${getOwnerSigSpaceHtml(s)}</div><div class="pdf-sign-line">Ibu Sherita</div></td>`;
-      }
+      activeDocTxId = s.id;
+      const titleMap = {
+        FPB: 'SURAT PERMINTAAN BARANG',
+        FPH: 'SURAT PENGAJUAN HUTANG / KASBON',
+        FCT: 'SURAT PERMOHONAN CUTI KARYAWAN'
+      };
+      const title = titleMap[s.type] || 'SURAT RESMI FORESTOPIA';
       document.getElementById('doc-modal-title').textContent = title;
       document.getElementById('doc-modal-subtitle').textContent = `No. ${s.docNo}`;
+
+      let bodyHtml = '';
+      if (s.type === 'FPB') {
+        bodyHtml = `
+          <table style="width:100%;border-collapse:collapse;margin-bottom:14px;font-size:10px;">
+            <tr>
+              <td style="width:50%;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;"><b>Nama Pemohon:</b> ${escapeHtml(s.name)}</td>
+              <td style="width:50%;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;"><b>Departemen / Area:</b> ${escapeHtml(s.dept)} &bull; <b>Urgensi:</b> ${escapeHtml(s.urgency)}</td>
+            </tr>
+          </table>
+          <div class="pdf-section-title">Rincian Barang Diminta</div>
+          <table class="pdf-data-table"><thead><tr><th style="width:8%;">No</th><th style="width:52%;">Nama Barang</th><th style="width:18%;">Qty</th><th style="width:22%;">Satuan</th></tr></thead>
+          <tbody><tr><td style="text-align:center;">1</td><td><b>${escapeHtml(s.item)}</b></td><td>${s.qty}</td><td>${escapeHtml(s.unit)}</td></tr></tbody></table>
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;padding:10px 12px;margin-bottom:18px;font-size:9.5px;"><b>Alasan / Kebutuhan:</b><br>${escapeHtml(s.reason)}</div>
+        `;
+      } else if (s.type === 'FPH') {
+        const totalNum = Number(s.totalNum) || parseInt(String(s.amount || '0').replace(/\D/g, ''), 10) || 0;
+        const months = Math.max(1, Number(s.months) || 1);
+        const monthlyStr = s.monthly || formatNumId(totalNum > 0 ? Math.ceil(totalNum / months) : 0);
+        const methodStr = s.method || 'Potong gaji';
+        bodyHtml = `
+          <table style="width:100%;border-collapse:collapse;margin-bottom:12px;font-size:9.5px;">
+            <tr>
+              <td style="width:50%;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;vertical-align:top;">
+                <div style="font-size:8px;font-weight:bold;color:#64748b;text-transform:uppercase;margin-bottom:4px;">Data Karyawan</div>
+                <b>Nama:</b> ${escapeHtml(s.name)}<br>
+                <b>No. Rek Karyawan:</b> ${escapeHtml(s.nik || '-')}<br>
+                <b>Jabatan / Area:</b> ${escapeHtml(s.role)}<br>
+                <b>Mulai Bekerja:</b> ${escapeHtml(formatShortDate(s.joinDate) || '-')}<br>
+                <b>No. HP / WA:</b> ${escapeHtml(s.phone || '-')}<br>
+                <b>Alamat:</b> ${escapeHtml(s.address || '-')}
+              </td>
+              <td style="width:50%;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;vertical-align:top;">
+                <div style="font-size:8px;font-weight:bold;color:#64748b;text-transform:uppercase;margin-bottom:4px;">Rincian Pinjaman &amp; Cicilan</div>
+                <b>Total Pinjaman:</b> <span style="font-size:11px;font-weight:bold;color:#14532d;">Rp ${escapeHtml(s.amount)}</span><br>
+                <b>Lama Cicilan:</b> ${months} bulan<br>
+                <b>Cicilan / Bulan:</b> <b>Rp ${escapeHtml(monthlyStr)}</b><br>
+                <b>Metode Pengembalian:</b> ${escapeHtml(methodStr)}<br>
+                <b>Jatuh Tempo:</b> ${escapeHtml(formatShortDate(s.due) || '-')}
+              </td>
+            </tr>
+          </table>
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;padding:10px 12px;margin-bottom:10px;font-size:9.5px;"><b>Keperluan:</b><br>${escapeHtml(s.reason)}</div>
+          <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:4px;padding:9px 12px;margin-bottom:14px;font-size:9px;color:#14532d;">
+            <b>Catatan Pembayaran:</b> Pembayaran melalui <b>Bank BCA 0063591995 a/n Tiffany Sherita Suparman</b> / pembayaran cash.
+          </div>
+          <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:4px;padding:8px 12px;margin-bottom:16px;font-size:8.8px;color:#78350f;">
+            <b>Pernyataan:</b> Saya menyatakan data di atas benar dan menyetujui pengembalian pinjaman sesuai skema cicilan yang disepakati.
+          </div>
+        `;
+      } else {
+        bodyHtml = `
+          <table style="width:100%;border-collapse:collapse;margin-bottom:14px;font-size:10px;">
+            <tr>
+              <td style="width:50%;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;"><b>Nama Karyawan:</b> ${escapeHtml(s.name)}<br><b>Jabatan:</b> ${escapeHtml(s.role)}</td>
+              <td style="width:50%;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;"><b>Jenis Cuti:</b> ${escapeHtml(s.leaveType)}<br><b>Pengganti:</b> ${escapeHtml(s.backup)}</td>
+            </tr>
+          </table>
+          <div class="pdf-section-title">Periode Cuti / Izin</div>
+          <table class="pdf-data-table"><thead><tr><th>Tanggal Mulai</th><th>Tanggal Selesai</th><th>Total Hari</th></tr></thead>
+          <tbody><tr><td>${escapeHtml(formatShortDate(s.start))}</td><td>${escapeHtml(formatShortDate(s.end))}</td><td><b>${escapeHtml(s.days)}</b></td></tr></tbody></table>
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;padding:10px 12px;margin-bottom:18px;font-size:9.5px;"><b>Alasan Cuti / Izin:</b><br>${escapeHtml(s.reason)}</div>
+        `;
+      }
+
+      const ownerStatus = String(s.ownerStatus || '').toUpperCase();
+      const ownerColorMap = {
+        ACC: { bg: '#f0fdf4', border: '#16a34a', text: '#14532d', label: 'DISETUJUI (ACC)' },
+        REVISI: { bg: '#fffbeb', border: '#d97706', text: '#92400e', label: 'PERLU REVISI' },
+        DITOLAK: { bg: '#fef2f2', border: '#dc2626', text: '#991b1b', label: 'DITOLAK' }
+      };
+      const stCfg = ownerColorMap[ownerStatus] || { bg: '#f8fafc', border: '#94a3b8', text: '#475569', label: 'MENUNGGU PERSETUJUAN' };
+      const ownerBoxHtml = `
+        <div style="background:${stCfg.bg};border:1.5px solid ${stCfg.border};border-radius:6px;padding:10px 12px;margin-bottom:16px;font-size:9.5px;color:${stCfg.text};">
+          <div style="font-weight:800;font-size:10.5px;letter-spacing:0.4px;">STATUS PERSETUJUAN OWNER: ${stCfg.label}</div>
+          ${s.ownerNote ? `<div style="margin-top:4px;color:#1e293b;"><b>Catatan Owner:</b> ${escapeHtml(s.ownerNote)}</div>` : ''}
+          ${s.ownerAt ? `<div style="margin-top:3px;font-size:8.5px;opacity:0.85;">Diproses oleh: <b>${escapeHtml(s.ownerBy || 'Owner')}</b> &bull; ${escapeHtml(formatShortDate(s.ownerAt))}</div>` : ''}
+        </div>
+      `;
+
+      const ownerSigSrc = normalizePhotoUrl(s.ownerSignature || '') || normalizePhotoUrl(localStorage.getItem(STORAGE_OWNER_SIG) || '');
+      const ownerSigHtml = ownerStatus === 'ACC' && ownerSigSrc
+        ? `<img src="${escapeHtml(ownerSigSrc)}" alt="TTD Owner" class="pdf-sign-img" />`
+        : '';
+
       document.getElementById('doc-printable-area').innerHTML = `
         <table class="pdf-header-table"><tr>
-          <td><div class="pdf-kicker">FORESTOPIA ADMINISTRATION</div><div class="pdf-title">${escapeHtml(title)}</div><div class="pdf-subtitle">Villa Forestopia &bull; Formulir Resmi</div></td>
-          <td class="pdf-meta-cell">No. Surat: <b>${escapeHtml(s.docNo)}</b><br>Tanggal: <b>${escapeHtml(s.date)}</b></td>
+          <td>
+            <div class="pdf-kicker">FORESTOPIA MANAGEMENT</div>
+            <div class="pdf-title">${escapeHtml(title)}</div>
+            <div class="pdf-subtitle">Villa Forestopia &bull; Administrasi &amp; Operasional</div>
+          </td>
+          <td class="pdf-meta-cell">No. Surat: <b>${escapeHtml(s.docNo)}</b><br>Tanggal: <b>${escapeHtml(formatShortDate(s.date))}</b></td>
         </tr></table>
         ${bodyHtml}
-        ${buildOwnerPdfBox(s)}
-        <table class="pdf-sign-table"><tr>${signHtml}</tr></table>
-        <div class="pdf-footer-note">Dokumen ini dibuat otomatis oleh Sistem Inventaris &amp; Administrasi Forestopia &bull; ${escapeHtml(s.docNo)}</div>
+        ${ownerBoxHtml}
+        <table class="pdf-sign-table"><tr>
+          <td>Pemohon,<div class="pdf-sign-space"></div><div class="pdf-sign-line">${escapeHtml(s.name)}</div></td>
+          <td>Diperiksa,<div class="pdf-sign-space"></div><div class="pdf-sign-line">Supervisor / HR</div></td>
+          <td>Mengetahui,<div class="pdf-sign-space">${ownerSigHtml}</div><div class="pdf-sign-line">${escapeHtml(ownerStatus === 'ACC' ? 'Ibu Sherita (Owner)' : 'Manager / Owner')}</div></td>
+        </tr></table>
+        <div class="pdf-footer-note">Dokumen resmi Sistem Forestopia &bull; ${escapeHtml(s.docNo)}</div>
       `;
       showModalAnimated('doc-modal');
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      loadData();
-      updateKPIs();
-      renderInventory();
-      renderHistory();
-      populateItemSelect();
-      updateAutoCodePreview();
-      document.getElementById('tx-date').value = getTodayISO();
-      refreshTxDocNo();
-		const newDateEl = document.getElementById('new-item-date');
-      if (newDateEl) newDateEl.value = getTodayISO();
-      refreshNewItemDocNo();
-      loadSuratData();
+    document.addEventListener('DOMContentLoaded', () => {
       const today = getTodayISO();
-      ['fpb-date', 'fph-date', 'fct-date', 'fct-start', 'fct-end'].forEach(id => {
+      ['tx-date', 'quick-date', 'damage-date', 'repair-date', 'opname-date', 'new-item-date', 'fpb-date', 'fph-date', 'fct-date', 'fct-start', 'fct-end'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = today;
       });
-      refreshSuratBadges();
+      loadData();
+      loadSuratData();
+      updateKPIs();
+      renderInventory();
+      renderHistory();
       renderSuratList();
+      refreshSuratBadges();
+      calcKasbonPreview();
+      setFormTxType('MASUK');
+      refreshTxDocNo();
+      refreshNewItemDocNo();
+      updateAutoCodePreview();
       pullFromCloud(true, true);
+      setInterval(() => {
+        if (!isSyncingCloud && document.visibilityState === 'visible') {
+          pullFromCloud(true, false);
+        }
+      }, 30000);
     });
   </script>
-	<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(err => {
-        console.error('SW register gagal:', err);
-      });
-    });
-  }
-</script>
 </body>
 </html>
