@@ -141,21 +141,23 @@
   <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[120] text-white text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-xl max-w-[90vw] text-center"></div>
 
   <!-- HEADER (PDF & Excel only; NO JSON / Restore buttons in UI) -->
-<header id="app-header" class="fixed top-0 left-0 right-0 z-30 bg-gradient-to-br from-forest to-forestMid text-white rounded-b-3xl shadow-lg px-5 sm:px-7 pt-5 pb-5">
-    <div class="max-w-lg md:max-w-6xl lg:max-w-7xl mx-auto">
-      <div class="flex items-center justify-between gap-3 sm:gap-4">
-        <div class="min-w-0 space-y-0.5">
+<header id="app-header" class="fixed top-0 left-0 right-0 z-30 bg-gradient-to-br from-forest to-forestMid text-white rounded-b-3xl shadow-lg px-5 sm:px-7 pt-5 pb-6">
+    <div class="max-w-lg md:max-w-6xl lg:max-w-7xl mx-auto space-y-4">
+      <div class="flex items-start justify-between gap-4">
+        <div class="min-w-0 space-y-1.5">
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-snug truncate">Inventaris Forestopia</h1>
           <p class="text-[11px] text-emerald-100/85 font-medium leading-snug">Manajemen Stok &amp; Aset</p>
-          <div class="pt-1 flex items-center gap-1.5"><button type="button" id="cloud-sync-badge" onclick="pullFromCloud(false)" title="Klik untuk sinkronisasi ulang dari Google Sheets" class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full border bg-white/15 text-emerald-100 border-white/20">Menghubungkan...</button></div>
+          <div class="pt-0.5 flex items-center gap-2">
+            <button type="button" id="cloud-sync-badge" onclick="pullFromCloud(false)" title="Klik untuk sinkronisasi ulang dari Google Sheets" class="inline-flex items-center gap-1.5 text-[10px] font-bold px-3 py-1 rounded-full border bg-white/15 text-emerald-100 border-white/20">Menghubungkan...</button>
+          </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="openPdfModal()" class="bg-white/15 hover:bg-white/25 active:scale-95 transition text-white text-xs font-semibold px-3.5 py-2 rounded-xl border border-white/15">PDF</button>
-          <button type="button" onclick="exportToExcel()" class="bg-white text-forest hover:bg-emerald-50 active:scale-95 transition text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">Excel</button>
+        <div class="flex items-center gap-2.5 shrink-0 pt-0.5">
+          <button type="button" onclick="openPdfModal()" class="bg-white/15 hover:bg-white/25 active:scale-95 transition text-white text-xs font-semibold px-4 py-2 rounded-xl border border-white/15">PDF</button>
+          <button type="button" onclick="exportToExcel()" class="bg-white text-forest hover:bg-emerald-50 active:scale-95 transition text-xs font-bold px-4 py-2 rounded-xl shadow-sm">Excel</button>
         </div>
       </div>
 
-      <div class="grid grid-cols-3 gap-2.5 sm:gap-3 mt-4">
+      <div class="grid grid-cols-3 gap-3 sm:gap-4">
         <button type="button" onclick="filterFromKpi('SEMUA')" class="bg-white/10 hover:bg-white/15 active:scale-95 transition border border-white/15 rounded-2xl p-2.5 text-left">
           <div class="text-[10px] text-emerald-100/85 font-medium">Total Item</div>
           <div id="kpi-total-items" class="text-lg font-extrabold leading-tight mt-0.5">0</div>
@@ -173,7 +175,7 @@
   </header>
 
   <!-- MAIN CONTENT -->
-	<main class="max-w-lg md:max-w-6xl lg:max-w-7xl mx-auto px-4 md:px-6 pt-[178px] sm:pt-[186px] pb-32">
+	<main class="max-w-lg md:max-w-6xl lg:max-w-7xl mx-auto px-4 md:px-6 pt-[215px] sm:pt-[228px] pb-32">
 
     <!-- TAB 1: STOK -->
     <section id="tab-stok" class="space-y-3 animate-fade-in">
@@ -1991,7 +1993,9 @@ function normalizePhotoUrl(val) {
         const catOk = currentCategory === 'SEMUA' ? true : currentCategory === 'RUSAK' ? i.stokRusak > 0 : i.category === currentCategory;
         if (!catOk) return false;
         if (!q) return true;
-        return i.name.toLowerCase().includes(q) || i.code.toLowerCase().includes(q) || (i.lokasi || '').toLowerCase().includes(q);
+        return String(i.name ?? '').toLowerCase().includes(q)
+	  || String(i.code ?? '').toLowerCase().includes(q)
+	  || String(i.lokasi ?? '').toLowerCase().includes(q);
       });
       document.getElementById('filter-status').textContent = `Menampilkan ${filtered.length} barang • ${currentCategory}`;
       const box = document.getElementById('inventory-list');
