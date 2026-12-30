@@ -1599,7 +1599,7 @@
         .then(async () => {
           try {
             isSyncingCloud = true;
-            const data = await postCloudAction(payload, 60000));
+            const data = await postCloudAction(payload, 60000);
             if (data && data.status === 'ok') {
               lastCloudSyncAt = Date.now();
               updateCloudBadge('ok', 'Online');
