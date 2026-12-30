@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1b4332">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Forestopia">
-<link rel="apple-touch-icon" href="icons/icon-192.png?v=2">
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1b4332" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Forestopia" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png?v=2" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Inventaris Forestopia</title>
@@ -73,10 +73,7 @@
       word-wrap: break-word;
     }
     @media (max-width: 640px) {
-      .pdf-sheet {
-        padding: 14px 12px;
-        font-size: 8.5px;
-      }
+      .pdf-sheet { padding: 14px 12px; font-size: 8.5px; }
       .pdf-title { font-size: 12px !important; }
       .pdf-kicker { font-size: 7px !important; }
       .pdf-subtitle { font-size: 8px !important; }
@@ -127,14 +124,13 @@
       html, body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
       body.is-printing > *:not(#print-stage) { display: none !important; }
       body.is-printing > #print-stage { display: block !important; width: 100% !important; }
-      #print-stage .pdf-sheet { width: 100% !important; padding: 0 !important; box-shadow: none !important; }
+      #print-stage .pdf-sheet { width: 100% !important; max-width: none !important; padding: 0 !important; box-shadow: none !important; }
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     }
   </style>
 </head>
 <body class="text-slate-800 min-h-screen antialiased">
 
-  
   <!-- LOADING OVERLAY FULL ONLINE -->
   <div id="online-loading-overlay" class="hidden fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl px-6 py-5 shadow-2xl border border-slate-200 flex flex-col items-center gap-3 max-w-xs w-full text-center">
@@ -146,15 +142,15 @@
 
   <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[120] text-white text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-xl max-w-[90vw] text-center"></div>
 
-  <!-- HEADER (PDF & Excel only; NO JSON / Restore buttons in UI) -->
-<header id="app-header" class="fixed top-0 left-0 right-0 z-30 bg-gradient-to-br from-forest to-forestMid text-white rounded-b-3xl shadow-lg px-5 sm:px-7 pt-5 pb-6">
+  <!-- HEADER -->
+  <header id="app-header" class="fixed top-0 left-0 right-0 z-30 bg-gradient-to-br from-forest to-forestMid text-white rounded-b-3xl shadow-lg px-5 sm:px-7 pt-5 pb-6">
     <div class="max-w-lg md:max-w-6xl lg:max-w-7xl mx-auto space-y-4">
       <div class="flex items-start justify-between gap-4">
         <div class="min-w-0 space-y-1.5">
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-snug truncate">Inventaris Forestopia</h1>
           <p class="text-[11px] text-emerald-100/85 font-medium leading-snug">Manajemen Stok &amp; Aset</p>
           <div class="pt-0.5 flex items-center gap-2">
-            <button type="button" id="cloud-sync-badge" onclick="pullFromCloud(false)" title="Klik untuk sinkronisasi ulang dari Google Sheets" class="inline-flex items-center gap-1.5 text-[10px] font-bold px-3 py-1 rounded-full border bg-white/15 text-emerald-100 border-white/20">Menghubungkan...</button>
+            <button type="button" id="cloud-sync-badge" onclick="pullFromCloud(false, false)" title="Klik untuk sinkronisasi ulang dari Google Sheets" class="inline-flex items-center gap-1.5 text-[10px] font-bold px-3 py-1 rounded-full border bg-white/15 text-emerald-100 border-white/20">Menghubungkan...</button>
           </div>
         </div>
         <div class="flex items-center gap-2.5 shrink-0 pt-0.5">
@@ -181,33 +177,32 @@
   </header>
 
   <!-- MAIN CONTENT -->
-	<main class="max-w-lg md:max-w-6xl lg:max-w-7xl mx-auto px-4 md:px-6 pt-[215px] sm:pt-[228px] pb-32">
+  <main class="max-w-lg md:max-w-6xl lg:max-w-7xl mx-auto px-4 md:px-6 pt-[215px] sm:pt-[228px] pb-32">
 
     <!-- TAB 1: STOK -->
     <section id="tab-stok" class="space-y-3 animate-fade-in">
       <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-3">
-      <div class="flex items-center gap-2 md:flex-1">
-        <div class="relative flex-1">
-          <input
-            id="search-input"
-            type="text"
-            oninput="handleSearchInput()"
-            placeholder="Cari nama, kode, kategori, lokasi..."
-            class="w-full bg-white border border-slate-200 rounded-2xl pl-3.5 pr-9 py-2.5 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest shadow-sm"
-          />
-          <button type="button" id="search-clear-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 text-slate-600 font-bold text-xs">&times;</button>
+        <div class="flex items-center gap-2 md:flex-1">
+          <div class="relative flex-1">
+            <input
+              id="search-input"
+              type="text"
+              oninput="handleSearchInput()"
+              placeholder="Cari nama, kode, kategori, lokasi..."
+              class="w-full bg-white border border-slate-200 rounded-2xl pl-3.5 pr-9 py-2.5 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest shadow-sm"
+            />
+            <button type="button" id="search-clear-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 text-slate-600 font-bold text-xs">&times;</button>
+          </div>
+          <button type="button" onclick="openScannerModal()" class="bg-forest hover:bg-forestMid active:scale-95 transition text-white text-xs font-semibold px-3.5 py-2.5 rounded-2xl shadow-sm shrink-0">Scan</button>
         </div>
-        <button type="button" onclick="openScannerModal()" class="bg-forest hover:bg-forestMid active:scale-95 transition text-white text-xs font-semibold px-3.5 py-2.5 rounded-2xl shadow-sm shrink-0">Scan</button>
-      </div>
 
-      <div class="grid grid-cols-5 gap-1.5 md:w-[440px] shrink-0">
-        <button type="button" data-cat="SEMUA" onclick="setCategory('SEMUA')" class="cat-chip py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold bg-forest text-white shadow-sm">Semua</button>
-        <button type="button" data-cat="FORESTO" onclick="setCategory('FORESTO')" class="cat-chip py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold bg-white text-slate-600 border border-slate-200">FORESTO</button>
-        <button type="button" data-cat="LADANG" onclick="setCategory('LADANG')" class="cat-chip py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold bg-white text-slate-600 border border-slate-200">LADANG</button>
-        <button type="button" data-cat="VILLA" onclick="setCategory('VILLA')" class="cat-chip py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold bg-white text-slate-600 border border-slate-200">VILLA</button>
-        <button type="button" data-cat="RUSAK" onclick="setCategory('RUSAK')" class="cat-chip py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold bg-white text-rose-600 border border-rose-200">Rusak</button>
-      </div>
-
+        <div class="grid grid-cols-5 gap-1.5 md:w-[440px] shrink-0">
+          <button type="button" data-cat="SEMUA" onclick="setCategory('SEMUA')" class="cat-chip py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold bg-forest text-white shadow-sm">Semua</button>
+          <button type="button" data-cat="FORESTO" onclick="setCategory('FORESTO')" class="cat-chip py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold bg-white text-slate-600 border border-slate-200">FORESTO</button>
+          <button type="button" data-cat="LADANG" onclick="setCategory('LADANG')" class="cat-chip py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold bg-white text-slate-600 border border-slate-200">LADANG</button>
+          <button type="button" data-cat="VILLA" onclick="setCategory('VILLA')" class="cat-chip py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold bg-white text-slate-600 border border-slate-200">VILLA</button>
+          <button type="button" data-cat="RUSAK" onclick="setCategory('RUSAK')" class="cat-chip py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold bg-white text-rose-600 border border-rose-200">Rusak</button>
+        </div>
       </div>
       <div id="filter-status" class="text-[11px] font-semibold text-slate-500 px-1"></div>
       <div id="inventory-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 md:gap-3"></div>
@@ -222,7 +217,6 @@
 
       <form id="input-mode-tx" onsubmit="submitInlineTx(event)" class="bg-white rounded-3xl border border-slate-200 p-4 md:p-5 shadow-sm">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 md:gap-6 items-start">
-          <!-- Kolom Kiri -->
           <div class="space-y-3">
             <div>
               <div class="flex items-center justify-between mb-1">
@@ -286,7 +280,6 @@
             </div>
           </div>
 
-          <!-- Kolom Kanan -->
           <div class="space-y-3">
             <div class="grid grid-cols-2 gap-2.5">
               <div>
@@ -342,9 +335,8 @@
         </div>
       </form>
 
-<form id="input-mode-new" onsubmit="submitInlineNewItem(event)" class="hidden bg-white rounded-3xl border border-slate-200 p-4 md:p-5 shadow-sm">
+      <form id="input-mode-new" onsubmit="submitInlineNewItem(event)" class="hidden bg-white rounded-3xl border border-slate-200 p-4 md:p-5 shadow-sm">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6 items-start">
-          <!-- Kolom Kiri -->
           <div class="space-y-3">
             <div class="grid grid-cols-2 gap-2.5">
               <div>
@@ -399,7 +391,6 @@
             </div>
           </div>
 
-          <!-- Kolom Kanan -->
           <div class="space-y-3">
             <div class="grid grid-cols-2 gap-2.5">
               <div>
@@ -459,24 +450,24 @@
     <!-- TAB 3: RIWAYAT -->
     <section id="tab-riwayat" class="hidden space-y-3 pt-2 animate-fade-in">
       <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-3">
-      <div class="relative md:flex-1">
-        <input
-          id="history-search-input"
-          type="text"
-          oninput="renderHistory()"
-          placeholder="Cari No. Surat, nama barang, petugas, atau tujuan..."
-          class="w-full bg-white border border-slate-200 rounded-2xl pl-3.5 pr-9 py-2.5 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest shadow-sm"
-        />
-        <button type="button" id="history-search-clear" onclick="document.getElementById('history-search-input').value=''; renderHistory();" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 text-slate-600 font-bold text-xs">&times;</button>
-      </div>
-      <div class="grid grid-cols-6 gap-1 md:w-[460px] shrink-0">
-        <button type="button" data-hf="SEMUA" onclick="setHistoryFilter('SEMUA')" class="hf-chip py-2 px-0.5 rounded-xl text-[10px] font-bold bg-forest text-white shadow-sm">Semua</button>
-        <button type="button" data-hf="MASUK" onclick="setHistoryFilter('MASUK')" class="hf-chip py-2 px-0.5 rounded-xl text-[10px] font-bold bg-white text-forest border border-emerald-200">Masuk</button>
-        <button type="button" data-hf="KELUAR" onclick="setHistoryFilter('KELUAR')" class="hf-chip py-2 px-0.5 rounded-xl text-[10px] font-bold bg-white text-slate-700 border border-slate-200">Keluar</button>
-        <button type="button" data-hf="RUSAK" onclick="setHistoryFilter('RUSAK')" class="hf-chip py-2 px-0.5 rounded-xl text-[10px] font-bold bg-white text-rose-600 border border-rose-200">Rusak</button>
-        <button type="button" data-hf="SERVIS" onclick="setHistoryFilter('SERVIS')" class="hf-chip py-2 px-0.5 rounded-xl text-[10px] font-bold bg-white text-emerald-800 border border-emerald-200">Servis</button>
-        <button type="button" data-hf="OPNAME" onclick="setHistoryFilter('OPNAME')" class="hf-chip py-2 px-0.5 rounded-xl text-[10px] font-bold bg-white text-amber-700 border border-amber-200">Opname</button>
-      </div>
+        <div class="relative md:flex-1">
+          <input
+            id="history-search-input"
+            type="text"
+            oninput="renderHistory()"
+            placeholder="Cari No. Surat, nama barang, petugas, atau tujuan..."
+            class="w-full bg-white border border-slate-200 rounded-2xl pl-3.5 pr-9 py-2.5 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest shadow-sm"
+          />
+          <button type="button" id="history-search-clear" onclick="document.getElementById('history-search-input').value=''; renderHistory();" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 text-slate-600 font-bold text-xs">&times;</button>
+        </div>
+        <div class="grid grid-cols-6 gap-1 md:w-[460px] shrink-0">
+          <button type="button" data-hf="SEMUA" onclick="setHistoryFilter('SEMUA')" class="hf-chip py-2 px-0.5 rounded-xl text-[10px] font-bold bg-forest text-white shadow-sm">Semua</button>
+          <button type="button" data-hf="MASUK" onclick="setHistoryFilter('MASUK')" class="hf-chip py-2 px-0.5 rounded-xl text-[10px] font-bold bg-white text-forest border border-emerald-200">Masuk</button>
+          <button type="button" data-hf="KELUAR" onclick="setHistoryFilter('KELUAR')" class="hf-chip py-2 px-0.5 rounded-xl text-[10px] font-bold bg-white text-slate-700 border border-slate-200">Keluar</button>
+          <button type="button" data-hf="RUSAK" onclick="setHistoryFilter('RUSAK')" class="hf-chip py-2 px-0.5 rounded-xl text-[10px] font-bold bg-white text-rose-600 border border-rose-200">Rusak</button>
+          <button type="button" data-hf="SERVIS" onclick="setHistoryFilter('SERVIS')" class="hf-chip py-2 px-0.5 rounded-xl text-[10px] font-bold bg-white text-emerald-800 border border-emerald-200">Servis</button>
+          <button type="button" data-hf="OPNAME" onclick="setHistoryFilter('OPNAME')" class="hf-chip py-2 px-0.5 rounded-xl text-[10px] font-bold bg-white text-amber-700 border border-amber-200">Opname</button>
+        </div>
       </div>
       <div id="history-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 md:gap-3"></div>
     </section>
@@ -623,7 +614,6 @@
           </div>
         </div>
 
-        <!-- Ringkasan Perhitungan Kasbon -->
         <div id="fph-calc-preview" class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3 text-xs text-slate-700 space-y-1">
           <div class="font-extrabold text-forest text-[11px] uppercase tracking-wider">Ringkasan Perhitungan Kasbon</div>
           <div class="grid grid-cols-3 gap-2 pt-1 text-center">
@@ -1140,7 +1130,6 @@
         </div>
       </div>
 
-      <!-- Fields FPB -->
       <div id="edit-surat-fpb-fields" class="hidden space-y-2.5">
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -1180,7 +1169,6 @@
         </div>
       </div>
 
-      <!-- Fields FPH -->
       <div id="edit-surat-fph-fields" class="hidden space-y-2.5">
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -1236,7 +1224,6 @@
         </div>
       </div>
 
-      <!-- Fields FCT -->
       <div id="edit-surat-fct-fields" class="hidden space-y-2.5">
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -1469,7 +1456,7 @@
   </nav>
 
   <!-- MODAL KHUSUS OWNER: ACC / REVISI / TOLAK SURAT -->
-  <div id="owner-approval-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
+  <div id="owner-approval-modal" onclick="if(event.target===this) closeOwnerApprovalModal()" class="hidden fixed inset-0 z-[88] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4 modal-backdrop">
     <div class="modal-panel bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
       <div class="px-5 py-4 bg-gradient-to-r from-forest to-forestMid text-white flex items-center justify-between gap-3">
         <div>
@@ -1524,14 +1511,32 @@
     </div>
   </div>
 
-<script>
-
+  <script>
     // === FULL ONLINE WEBAPP MODE (GOOGLE APPS SCRIPT) ===
     const API_URL = 'https://script.google.com/macros/s/AKfycbzNvV28nLnJ_pqKgwvOR4N16N0y2XG0EN7yLbbAc4t9gUadW9O1hinxUA18JrOZ_Ww/exec';
     let cloudSyncQueue = Promise.resolve();
     let cloudSyncTimer = null;
     let isSyncingCloud = false;
     let lastCloudSyncAt = 0;
+
+    const STORAGE_OWNER_SIG = 'forestopia_owner_signature_v1';
+    const ADMIN_PASSWORD = 'admin123';
+    const OWNER_PASSWORD = 'busher';
+
+    function getTodayISO() {
+      const n = new Date();
+      return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+    }
+
+    const DEFAULT_ITEM_PHOTO = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">' +
+      '<rect width="240" height="240" rx="28" fill="#dcfce7"/>' +
+      '<polygon points="120,48 188,84 188,162 120,198 52,162 52,84" fill="#ffffff" stroke="#14532d" stroke-width="9" stroke-linejoin="round"/>' +
+      '<polyline points="52,84 120,120 188,84" fill="none" stroke="#14532d" stroke-width="9" stroke-linejoin="round"/>' +
+      '<line x1="120" y1="120" x2="120" y2="198" stroke="#14532d" stroke-width="9"/>' +
+      '<polygon points="86,66 154,102 188,84 120,48" fill="#bbf7d0" stroke="#14532d" stroke-width="7" stroke-linejoin="round"/>' +
+      '</svg>'
+    );
 
     function updateCloudBadge(state, text) {
       const el = document.getElementById('cloud-sync-badge');
@@ -1555,7 +1560,7 @@
     }
 
     function normalizeSheetRow(row, numFields = [], boolFields = []) {
-      const out = { ...row };
+      const out = { ...(row || {}) };
       numFields.forEach(k => {
         if (out[k] === '' || out[k] === null || out[k] === undefined) out[k] = 0;
         else out[k] = Number(out[k]) || 0;
@@ -1566,7 +1571,6 @@
       return out;
     }
 
-    // FIX: Timeout 20 detik + parse JSON aman agar request tidak pernah menggantung selamanya
     async function postCloudAction(payload, timeoutMs = 60000) {
       if (!API_URL || API_URL.includes('ISI_')) throw new Error('API_URL belum dikonfigurasi');
       const controller = new AbortController();
@@ -1590,7 +1594,6 @@
       }
     }
 
-    // FIX: Antrean aman (selalu catch & reset status) agar badge "Menyimpan..." tidak pernah stuck
     function enqueueCloudSync(payload) {
       if (!API_URL || API_URL.includes('ISI_')) return;
       updateCloudBadge('sync', 'Menyimpan...');
@@ -1631,9 +1634,16 @@
       return '';
     }
 
-    // FIX: Jangan kirim ulang DEFAULT_ITEM_PHOTO (SVG data URI) agar payload ringan & cepat
+    function safeGetOwnerSig() {
+      try { return normalizePhotoUrl(localStorage.getItem(STORAGE_OWNER_SIG) || ''); } catch (e) { return ''; }
+    }
+
+    function safeSetOwnerSig(val) {
+      try { localStorage.setItem(STORAGE_OWNER_SIG, val || ''); } catch (e) {}
+    }
+
     function buildPhotoSyncPayload() {
-      const savedOwnerSig = normalizePhotoUrl(localStorage.getItem(STORAGE_OWNER_SIG) || '');
+      const savedOwnerSig = safeGetOwnerSig();
       const itemsPayload = items.map(i => {
         const cleanPhoto = normalizePhotoUrl(i.photo);
         return {
@@ -1657,13 +1667,13 @@
       clearTimeout(cloudSyncTimer);
       cloudSyncTimer = setTimeout(() => {
         const { itemsPayload, historyPayload, suratPayload, ownerSignature } = buildPhotoSyncPayload();
-enqueueCloudSync({
-  action: 'syncAll',
-  syncPhotos: false,
-  ownerSignature,
-  items: itemsPayload,
-  history: historyPayload,
-  surat: suratPayload
+        enqueueCloudSync({
+          action: 'syncAll',
+          syncPhotos: false,
+          ownerSignature,
+          items: itemsPayload,
+          history: historyPayload,
+          surat: suratPayload
         });
       }, delayMs);
     }
@@ -1685,9 +1695,8 @@ enqueueCloudSync({
         const cloudSurat = Array.isArray(data.surat) ? data.surat : [];
 
         const cloudOwnerSig = normalizePhotoUrl(data.ownerSignature || '');
-        if (cloudOwnerSig) {
-          try { localStorage.setItem(STORAGE_OWNER_SIG, cloudOwnerSig); } catch (e) {}
-        }
+        if (cloudOwnerSig) safeSetOwnerSig(cloudOwnerSig);
+
         items = cloudItems.map(r => {
           const row = normalizeSheetRow(r, ['stokBaik', 'stokRusak']);
           row.photo = normalizePhotoUrl(row.photo) || DEFAULT_ITEM_PHOTO;
@@ -1700,7 +1709,7 @@ enqueueCloudSync({
         });
         suratList = cloudSurat.map(r => {
           const row = normalizeSheetRow(r, ['qty', 'totalNum', 'months']);
-          row.ownerSignature = normalizePhotoUrl(row.ownerSignature) || cloudOwnerSig || normalizePhotoUrl(localStorage.getItem(STORAGE_OWNER_SIG) || '');
+          row.ownerSignature = normalizePhotoUrl(row.ownerSignature) || cloudOwnerSig || safeGetOwnerSig();
           return row;
         });
 
@@ -1721,32 +1730,6 @@ enqueueCloudSync({
         if (showOverlay) setOnlineOverlay(false);
       }
     }
-
-    const STORAGE_ITEMS = 'forestopia_items';
-    const STORAGE_HISTORY = 'forestopia_history';
-    const ADMIN_PASSWORD = 'admin123';
-
-    function getTodayISO() {
-      const n = new Date();
-      return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
-    }
-
-    const DEFAULT_ITEM_PHOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" rx="28" fill="#dcfce7"/><polygon points="120,48 188,84 188,162 120,198 52,162 52,84" fill="#ffffff" stroke="#14532d" stroke-width="9" stroke-linejoin="round"/><polyline points="52,84 120,120 188,84" fill="none" stroke="#14532d" stroke-width="9" stroke-linejoin="round"/><line x1="120" y1="120" x2="120" y2="198" stroke="#14532d" stroke-width="9"/><polygon points="86,66 154,102 188,84 120,48" fill="#bbf7d0" stroke="#14532d" stroke-width="7" stroke-linejoin="round"/></svg>');
-
-    const DEFAULT_ITEMS = [
-      { id: 'f-1', code: 'FOR-001', name: 'Coffee Maker 5 Liter', category: 'FORESTO', satuan: 'Unit', stokBaik: 2, stokRusak: 0, lokasi: 'Bar Utama Forestopia', photo: DEFAULT_ITEM_PHOTO },
-      { id: 'f-2', code: 'FOR-002', name: 'Grinder Espresso', category: 'FORESTO', satuan: 'Unit', stokBaik: 2, stokRusak: 0, lokasi: 'Bar Utama Forestopia', photo: DEFAULT_ITEM_PHOTO },
-      { id: 'f-3', code: 'FOR-003', name: 'Dispenser Air Panas', category: 'FORESTO', satuan: 'Unit', stokBaik: 1, stokRusak: 1, lokasi: 'Area Coffee Corner', photo: DEFAULT_ITEM_PHOTO },
-      { id: 'l-1', code: 'LAD-001', name: 'Mesin Potong Rumput', category: 'LADANG', satuan: 'Unit', stokBaik: 3, stokRusak: 0, lokasi: 'Gudang Kebun', photo: DEFAULT_ITEM_PHOTO },
-      { id: 'v-1', code: 'VLA-001', name: 'Handuk Mandi Putih', category: 'VILLA', satuan: 'Pcs', stokBaik: 30, stokRusak: 1, lokasi: 'Housekeeping Store', photo: DEFAULT_ITEM_PHOTO }
-    ];
-
-    const SAMPLE_PHOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320"><rect width="480" height="320" fill="#f1f5f9"/><rect x="30" y="30" width="420" height="260" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/><rect x="190" y="75" width="100" height="74" rx="12" fill="none" stroke="#14532d" stroke-width="7"/><text x="240" y="192" font-family="Arial,sans-serif" font-size="20" font-weight="bold" fill="#14532d" text-anchor="middle">Bukti Foto Forestopia</text><text x="240" y="220" font-family="Arial,sans-serif" font-size="13" fill="#64748b" text-anchor="middle">Dokumentasi Kondisi Barang</text></svg>');
-
-    const DEFAULT_HISTORY = [
-      { id: 'h-1', docNo: 'BA-RSK/FOR/202612/001', party: 'Area Coffee Corner', refNo: '', createdAt: Date.now() - 3600 * 1000 * 6, date: getTodayISO(), type: 'RUSAK', itemId: 'f-3', itemCode: 'FOR-003', itemName: 'Dispenser Air Panas', category: 'FORESTO', qty: 1, satuan: 'Unit', staff: 'Daus', serviceability: 'Bisa Diservis', repairStatus: 'PENDING', note: 'Elemen pemanas lambat', photo: SAMPLE_PHOTO },
-      { id: 'h-2', docNo: 'SJ-OUT/FOR/202612/001', party: 'Tim Event Outdoor', refNo: 'EVT-012', createdAt: Date.now() - 3600 * 1000 * 48, date: '2026-12-27', type: 'KELUAR', itemId: 'f-1', itemCode: 'FOR-001', itemName: 'Coffee Maker 5 Liter', category: 'FORESTO', qty: 1, satuan: 'Unit', staff: 'Rina', note: 'Event outdoor', photo: '' }
-    ];
 
     function getDocPrefix(type) {
       if (type === 'MASUK') return 'SJ-IN';
@@ -1782,15 +1765,24 @@ enqueueCloudSync({
       const dEl = document.getElementById('new-item-date');
       if (el) el.value = generateDocNo('MASUK', dEl?.value || getTodayISO());
     }
+
     let items = [];
     let appHistory = [];
+    let suratList = [];
     let currentCategory = 'SEMUA';
     let currentHistoryFilter = 'SEMUA';
     let currentPdfCategory = 'SEMUA';
+    let currentSuratMode = 'FPB';
+    let currentSuratFilter = 'SEMUA';
     let formTxType = 'MASUK';
     let quickTxType = 'MASUK';
     let activeDetailItemId = null;
     let activeEditTxId = null;
+    let activeEditSuratId = null;
+    let activeCancelTxId = null;
+    let activeOwnerSuratId = null;
+    let activeDocTxId = null;
+    let lastSavedTxId = null;
     let activeTextZoomInputId = null;
     let formPhotoData = '';
     let quickPhotoData = '';
@@ -1826,14 +1818,13 @@ enqueueCloudSync({
       toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
-    function loadData() {
-      items = [];
-      appHistory = [];
-    }
-
     function saveData() {
       scheduleFullCloudSync(150);
       return true;
+    }
+
+    function saveSuratData() {
+      scheduleFullCloudSync(150);
     }
 
     function showModalAnimated(id) {
@@ -2005,10 +1996,6 @@ enqueueCloudSync({
           inp.value = '';
           if (clr) clr.classList.add('hidden');
         }
-      } else if (items.length && !inp.value.trim()) {
-        sel.value = items[0].id;
-        inp.value = formatTxItemLabel(items[0]);
-        if (clr) clr.classList.remove('hidden');
       }
       renderTxDropdown();
       syncTxQtyMax();
@@ -2079,7 +2066,7 @@ enqueueCloudSync({
         return;
       }
       box.innerHTML = filtered.map(i => {
-        const photoSrc = i.photo || DEFAULT_ITEM_PHOTO;
+        const photoSrc = normalizePhotoUrl(i.photo) || DEFAULT_ITEM_PHOTO;
         return `
         <div onclick="openDetailModal('${escapeHtml(i.id)}')" class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm hover:border-forest/40 cursor-pointer flex items-center justify-between gap-3">
           <img src="${escapeHtml(photoSrc)}" alt="${escapeHtml(i.name)}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0" />
@@ -2132,57 +2119,32 @@ enqueueCloudSync({
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const scale = Math.min(1, 480 / img.width);
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
+          const scale = Math.min(1, 480 / (img.width || 480));
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
           let url = canvas.toDataURL('image/jpeg', 0.55);
           if (url.length > 48000) url = canvas.toDataURL('image/jpeg', 0.38);
-          if (target === 'form') {
-            formPhotoData = url;
-            document.getElementById('form-photo-status').textContent = 'Foto siap';
-            document.getElementById('form-photo-remove').classList.remove('hidden');
-            const prev = document.getElementById('form-photo-preview');
-            prev.src = url;
-            prev.classList.remove('hidden');
-          } else if (target === 'quick') {
-            quickPhotoData = url;
-            document.getElementById('quick-photo-status').textContent = 'Foto siap';
-            document.getElementById('quick-photo-remove').classList.remove('hidden');
-            const prev = document.getElementById('quick-photo-preview');
-            prev.src = url;
-            prev.classList.remove('hidden');
-          } else if (target === 'damage') {
-            damagePhotoData = url;
-            const st = document.getElementById('damage-photo-status');
+
+          const map = {
+            'form': ['form-photo-status', 'form-photo-remove', 'form-photo-preview', v => { formPhotoData = v; }],
+            'quick': ['quick-photo-status', 'quick-photo-remove', 'quick-photo-preview', v => { quickPhotoData = v; }],
+            'damage': ['damage-photo-status', 'damage-photo-remove', 'damage-photo-preview', v => { damagePhotoData = v; }],
+            'new-item': ['new-item-photo-status', 'new-item-photo-remove', 'new-item-photo-preview', v => { newItemPhotoData = v; }],
+            'edit-item': ['edit-item-photo-status', 'edit-item-photo-remove', 'edit-item-photo-preview', v => { editItemPhotoData = v; }],
+            'repair': ['repair-photo-status', 'repair-photo-remove', 'repair-photo-preview', v => { repairPhotoData = v; }]
+          };
+          const cfg = map[target];
+          if (!cfg) return;
+          cfg[3](url);
+          const st = document.getElementById(cfg[0]);
+          if (st) {
             st.textContent = 'Foto siap';
-            st.className = 'text-[11px] text-forest font-semibold';
-            document.getElementById('damage-photo-remove').classList.remove('hidden');
-            const prev = document.getElementById('damage-photo-preview');
-            prev.src = url;
-            prev.classList.remove('hidden');
-          } else if (target === 'new-item') {
-            newItemPhotoData = url;
-            document.getElementById('new-item-photo-status').textContent = 'Foto siap';
-            document.getElementById('new-item-photo-remove').classList.remove('hidden');
-            const prev = document.getElementById('new-item-photo-preview');
-            prev.src = url;
-            prev.classList.remove('hidden');
-          } else if (target === 'edit-item') {
-            editItemPhotoData = url;
-            document.getElementById('edit-item-photo-status').textContent = 'Foto siap';
-            document.getElementById('edit-item-photo-remove').classList.remove('hidden');
-            const prev = document.getElementById('edit-item-photo-preview');
-            prev.src = url;
-            prev.classList.remove('hidden');
-          } else if (target === 'repair') {
-            repairPhotoData = url;
-            document.getElementById('repair-photo-status').textContent = 'Foto siap';
-            document.getElementById('repair-photo-remove').classList.remove('hidden');
-            const prev = document.getElementById('repair-photo-preview');
-            prev.src = url;
-            prev.classList.remove('hidden');
+            st.className = target === 'damage' ? 'text-[11px] text-forest font-semibold' : 'text-[11px] text-forest';
           }
+          document.getElementById(cfg[1])?.classList.remove('hidden');
+          const prev = document.getElementById(cfg[2]);
+          if (prev) { prev.src = url; prev.classList.remove('hidden'); }
         };
         img.src = ev.target.result;
       };
@@ -2190,65 +2152,35 @@ enqueueCloudSync({
       e.target.value = '';
     }
 
-    function removeFormPhoto() {
-      formPhotoData = '';
-      document.getElementById('form-photo-status').textContent = 'Belum ada foto';
-      document.getElementById('form-photo-remove').classList.add('hidden');
-      const prev = document.getElementById('form-photo-preview');
-      prev.src = '';
-      prev.classList.add('hidden');
+    function resetPhotoSlot(statusId, removeId, previewId, text, isReqDamage = false) {
+      const st = document.getElementById(statusId);
+      if (st) {
+        st.textContent = text;
+        st.className = isReqDamage ? 'text-[11px] text-rose-500 font-semibold' : 'text-[11px] text-slate-400';
+      }
+      document.getElementById(removeId)?.classList.add('hidden');
+      const prev = document.getElementById(previewId);
+      if (prev) { prev.src = ''; prev.classList.add('hidden'); }
     }
 
-    function removeQuickPhoto() {
-      quickPhotoData = '';
-      document.getElementById('quick-photo-status').textContent = 'Belum ada foto';
-      document.getElementById('quick-photo-remove').classList.add('hidden');
-      const prev = document.getElementById('quick-photo-preview');
-      prev.src = '';
-      prev.classList.add('hidden');
-    }
-
+    function removeFormPhoto() { formPhotoData = ''; resetPhotoSlot('form-photo-status', 'form-photo-remove', 'form-photo-preview', 'Belum ada foto'); }
+    function removeQuickPhoto() { quickPhotoData = ''; resetPhotoSlot('quick-photo-status', 'quick-photo-remove', 'quick-photo-preview', 'Belum ada foto'); }
     function removeDamagePhoto() {
       damagePhotoData = '';
       const inp = document.getElementById('damage-photo-input');
       if (inp) inp.value = '';
-      const st = document.getElementById('damage-photo-status');
-      st.textContent = 'Wajib diupload';
-      st.className = 'text-[11px] text-rose-500 font-semibold';
-      document.getElementById('damage-photo-remove').classList.add('hidden');
-      const prev = document.getElementById('damage-photo-preview');
-      prev.src = '';
-      prev.classList.add('hidden');
+      resetPhotoSlot('damage-photo-status', 'damage-photo-remove', 'damage-photo-preview', 'Wajib diupload', true);
     }
-
     function removeItemPhoto(mode) {
       if (mode === 'new') {
         newItemPhotoData = '';
-        document.getElementById('new-item-photo-status').textContent = 'Belum ada foto';
-        document.getElementById('new-item-photo-remove').classList.add('hidden');
-        const prev = document.getElementById('new-item-photo-preview');
-        prev.src = '';
-        prev.classList.add('hidden');
+        resetPhotoSlot('new-item-photo-status', 'new-item-photo-remove', 'new-item-photo-preview', 'Belum ada foto');
       } else {
         editItemPhotoData = '';
-        document.getElementById('edit-item-photo-status').textContent = 'Belum ada foto';
-        document.getElementById('edit-item-photo-remove').classList.add('hidden');
-        const prev = document.getElementById('edit-item-photo-preview');
-        prev.src = '';
-        prev.classList.add('hidden');
+        resetPhotoSlot('edit-item-photo-status', 'edit-item-photo-remove', 'edit-item-photo-preview', 'Belum ada foto');
       }
     }
-
-    function removeRepairPhoto() {
-      repairPhotoData = '';
-      document.getElementById('repair-photo-status').textContent = 'Belum ada foto';
-      document.getElementById('repair-photo-remove').classList.add('hidden');
-      const prev = document.getElementById('repair-photo-preview');
-      prev.src = '';
-      prev.classList.add('hidden');
-    }
-
-    let lastSavedTxId = null;
+    function removeRepairPhoto() { repairPhotoData = ''; resetPhotoSlot('repair-photo-status', 'repair-photo-remove', 'repair-photo-preview', 'Belum ada foto'); }
 
     function resetInlineTxForm() {
       const sel = document.getElementById('tx-item-select');
@@ -2346,45 +2278,23 @@ enqueueCloudSync({
       const note = (document.getElementById('new-item-note')?.value || '').trim() || 'Pendaftaran barang baru';
       const docNo = (document.getElementById('new-item-docno')?.value || '').trim().toUpperCase() || generateDocNo('MASUK', date);
 
-      if (!code || !name || !staff) {
-        showToast('Kode, nama barang, dan petugas wajib diisi.', 'error');
-        return;
-      }
-      if (items.some(i => i.code.toUpperCase() === code)) {
-        showToast('Kode barang sudah ada.', 'error');
-        return;
-      }
+      if (!code || !name || !staff) { showToast('Kode, nama barang, dan petugas wajib diisi.', 'error'); return; }
+      if (items.some(i => i.code.toUpperCase() === code)) { showToast('Kode barang sudah ada.', 'error'); return; }
 
       const itemId = 'i-' + Date.now();
       const photo = newItemPhotoData || DEFAULT_ITEM_PHOTO;
       items.unshift({ id: itemId, code, name, category, satuan, stokBaik, stokRusak: 0, lokasi, photo });
 
       const newTx = {
-        id: 'h-' + (Date.now() + 1),
-        docNo,
-        party: party || lokasi,
-        refNo,
-        createdAt: parseDateToMs(date),
-        date,
-        type: 'MASUK',
-        itemId,
-        itemCode: code,
-        itemName: name,
-        category,
-        qty: stokBaik,
-        satuan,
-        staff,
-        serviceability: '',
-        repairStatus: '',
-        note,
-        photo: newItemPhotoData
+        id: 'h-' + (Date.now() + 1), docNo, party: party || lokasi, refNo,
+        createdAt: parseDateToMs(date), date, type: 'MASUK',
+        itemId, itemCode: code, itemName: name, category,
+        qty: stokBaik, satuan, staff, serviceability: '', repairStatus: '', note, photo: newItemPhotoData
       };
       appHistory.unshift(newTx);
 
       saveData();
-      updateKPIs();
-      renderInventory();
-      renderHistory();
+      updateKPIs(); renderInventory(); renderHistory();
       e.target.reset();
       removeItemPhoto('new');
       const dEl = document.getElementById('new-item-date');
@@ -2406,7 +2316,7 @@ enqueueCloudSync({
       }
       box.innerHTML = list.map(tx => {
         const lockedDamage = tx.type === 'RUSAK' && (tx.repairStatus === 'SERVIS' || tx.repairStatus === 'DONE');
-        const canEdit = (tx.type === 'MASUK' || tx.type === 'KELUAR') && !lockedDamage;
+        const canEdit = !tx.cancelled && (tx.type === 'MASUK' || tx.type === 'KELUAR') && !lockedDamage;
         const within24h = isTxWithin24Hours(tx);
         const editBtn = lockedDamage
           ? '<span class="text-[10px] font-semibold text-slate-400 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-lg">Terkunci</span>'
@@ -2447,16 +2357,9 @@ enqueueCloudSync({
       const bars = [];
       for (let i = 0; i < str.length; i++) {
         const ch = str.charCodeAt(i);
-        const pattern = [
-          (ch % 3) + 1,
-          ((ch >> 1) % 2) + 1,
-          ((ch >> 2) % 3) + 1,
-          ((ch >> 3) % 2) + 1
-        ];
+        const pattern = [(ch % 3) + 1, ((ch >> 1) % 2) + 1, ((ch >> 2) % 3) + 1, ((ch >> 3) % 2) + 1];
         pattern.forEach((w, idxBar) => {
-          if (idxBar % 2 === 0) {
-            bars.push(`<rect x="${x}" y="6" width="${w * 2}" height="38" fill="#0f172a"/>`);
-          }
+          if (idxBar % 2 === 0) bars.push(`<rect x="${x}" y="6" width="${w * 2}" height="38" fill="#0f172a"/>`);
           x += w * 2 + 1.5;
         });
         x += 2;
@@ -2513,7 +2416,7 @@ enqueueCloudSync({
       document.getElementById('detail-good-qty').textContent = `${item.stokBaik} ${item.satuan}`;
       document.getElementById('detail-damaged-qty').textContent = `${item.stokRusak} ${item.satuan}`;
       const img = document.getElementById('detail-photo');
-      img.src = (item.photo && item.photo.trim()) ? item.photo : DEFAULT_ITEM_PHOTO;
+      img.src = normalizePhotoUrl(item.photo) || DEFAULT_ITEM_PHOTO;
       img.classList.remove('hidden');
       document.getElementById('btn-detail-repair').classList.toggle('hidden', !(item.stokRusak > 0));
       renderDetailHistory(item.id);
@@ -2524,7 +2427,7 @@ enqueueCloudSync({
       const item = items.find(i => i.id === activeDetailItemId);
       if (!item) return;
       document.getElementById('photo-modal-title').textContent = `Foto Produk • ${item.code}`;
-      document.getElementById('photo-modal-img').src = item.photo || DEFAULT_ITEM_PHOTO;
+      document.getElementById('photo-modal-img').src = normalizePhotoUrl(item.photo) || DEFAULT_ITEM_PHOTO;
       showModalAnimated('photo-modal');
     }
 
@@ -2539,7 +2442,7 @@ enqueueCloudSync({
       document.getElementById('edit-item-cat').value = item.category;
       document.getElementById('edit-item-unit').value = item.satuan;
       document.getElementById('edit-item-location').value = item.lokasi || '';
-      editItemPhotoData = item.photo || DEFAULT_ITEM_PHOTO;
+      editItemPhotoData = normalizePhotoUrl(item.photo) || DEFAULT_ITEM_PHOTO;
       const st = document.getElementById('edit-item-photo-status');
       const rm = document.getElementById('edit-item-photo-remove');
       const prev = document.getElementById('edit-item-photo-preview');
@@ -2766,9 +2669,7 @@ enqueueCloudSync({
                   : 'bg-slate-100 text-slate-800';
         const partyLine = tx.party ? ` &bull; ${tx.type === 'MASUK' ? 'Dari' : tx.type === 'KELUAR' ? 'Tujuan' : 'Unit'}: <b class="text-slate-600">${escapeHtml(tx.party)}</b>` : '';
         const noteStr = String(tx.note ?? '').trim();
-        const noteLine = (noteStr && noteStr !== '-')
-          ? `<div class="text-[10px] text-slate-500 truncate">Catatan: ${escapeHtml(noteStr)}</div>`
-          : '';
+        const noteLine = (noteStr && noteStr !== '-') ? `<div class="text-[10px] text-slate-500 truncate">Catatan: ${escapeHtml(noteStr)}</div>` : '';
         const cancelNote = isCancelled && tx.cancelReason ? `<div class="text-[10px] font-semibold text-rose-600 truncate">Alasan batal: ${escapeHtml(tx.cancelReason)}</div>` : '';
         return `
           <div onclick="openDocModal('${escapeHtml(tx.id)}')" class="${isCancelled ? 'bg-slate-50 opacity-80' : 'bg-white'} rounded-2xl border ${isCancelled ? 'border-rose-200' : 'border-slate-200'} p-3 shadow-sm hover:border-forest/40 cursor-pointer flex items-start justify-between gap-2.5 transition">
@@ -2812,20 +2713,14 @@ enqueueCloudSync({
 
     function submitOpname(e) {
       e.preventDefault();
-      if (document.getElementById('opname-password').value !== ADMIN_PASSWORD) {
-        showToast('Password admin salah.', 'error');
-        return;
-      }
+      if (document.getElementById('opname-password').value !== ADMIN_PASSWORD) { showToast('Password admin salah.', 'error'); return; }
       const item = items.find(i => i.id === activeDetailItemId);
       if (!item) return;
       const newGood = Math.max(0, parseInt(document.getElementById('opname-good').value, 10) || 0);
       const newDamaged = Math.max(0, parseInt(document.getElementById('opname-damaged').value, 10) || 0);
       const prevGood = item.stokBaik;
       const prevDamaged = item.stokRusak;
-      if (newGood === prevGood && newDamaged === prevDamaged) {
-        showToast('Tidak ada perubahan angka stok.', 'info');
-        return;
-      }
+      if (newGood === prevGood && newDamaged === prevDamaged) { showToast('Tidak ada perubahan angka stok.', 'info'); return; }
       const diffGood = newGood - prevGood;
       const diffDmg = newDamaged - prevDamaged;
       const date = document.getElementById('opname-date').value || getTodayISO();
@@ -2851,7 +2746,7 @@ enqueueCloudSync({
       const tx = appHistory.find(h => h.id === id);
       if (!tx || !tx.photo) return;
       document.getElementById('photo-modal-title').textContent = `Bukti Foto • ${tx.itemCode}`;
-      document.getElementById('photo-modal-img').src = tx.photo;
+      document.getElementById('photo-modal-img').src = normalizePhotoUrl(tx.photo) || DEFAULT_ITEM_PHOTO;
       showModalAnimated('photo-modal');
     }
 
@@ -2881,10 +2776,7 @@ enqueueCloudSync({
       e.preventDefault();
       const tx = appHistory.find(h => h.id === activeEditTxId);
       if (!tx) return;
-      if (!isTxWithin24Hours(tx) && document.getElementById('edit-tx-password').value !== ADMIN_PASSWORD) {
-        showToast('Password admin salah.', 'error');
-        return;
-      }
+      if (!isTxWithin24Hours(tx) && document.getElementById('edit-tx-password').value !== ADMIN_PASSWORD) { showToast('Password admin salah.', 'error'); return; }
       const item = items.find(i => i.id === tx.itemId);
       if (!item) return;
       const newQty = parseInt(document.getElementById('edit-tx-qty').value, 10) || 0;
@@ -2901,8 +2793,6 @@ enqueueCloudSync({
       showToast('Transaksi diperbarui.', 'success');
     }
 
-    let activeCancelTxId = null;
-
     function openCancelFromEdit() {
       const txId = activeEditTxId;
       closeEditTxModal();
@@ -2912,15 +2802,9 @@ enqueueCloudSync({
     function openCancelTxModal(id) {
       const tx = appHistory.find(h => h.id === id);
       if (!tx) return;
-      if (tx.cancelled) {
-        showToast('Transaksi ini sudah dibatalkan.', 'info');
-        return;
-      }
+      if (tx.cancelled) { showToast('Transaksi ini sudah dibatalkan.', 'info'); return; }
       const lockedDamage = tx.type === 'RUSAK' && (tx.repairStatus === 'SERVIS' || tx.repairStatus === 'DONE');
-      if (lockedDamage) {
-        showToast('Laporan rusak yang sudah diservis tidak dapat dibatalkan.', 'error');
-        return;
-      }
+      if (lockedDamage) { showToast('Laporan rusak yang sudah diservis tidak dapat dibatalkan.', 'error'); return; }
       activeCancelTxId = tx.id;
       const docNo = tx.docNo || generateDocNo(tx.type, tx.date);
       document.getElementById('cancel-tx-info').textContent = `${tx.type} • ${docNo} • ${tx.itemName} (${tx.qty} ${tx.satuan})`;
@@ -2931,18 +2815,11 @@ enqueueCloudSync({
       showModalAnimated('cancel-tx-modal');
     }
 
-    function closeCancelTxModal() {
-      activeCancelTxId = null;
-      hideModalAnimated('cancel-tx-modal');
-    }
+    function closeCancelTxModal() { activeCancelTxId = null; hideModalAnimated('cancel-tx-modal'); }
 
     function submitCancelTx(e) {
       e.preventDefault();
-      const pw = document.getElementById('cancel-tx-password').value;
-      if (pw !== ADMIN_PASSWORD) {
-        showToast('Password admin salah.', 'error');
-        return;
-      }
+      if (document.getElementById('cancel-tx-password').value !== ADMIN_PASSWORD) { showToast('Password admin salah.', 'error'); return; }
       const tx = appHistory.find(h => h.id === activeCancelTxId);
       if (!tx) return;
       const item = items.find(i => i.id === tx.itemId);
@@ -2950,18 +2827,12 @@ enqueueCloudSync({
 
       if (item) {
         if (tx.type === 'MASUK') {
-          if (item.stokBaik - qty < 0) {
-            showToast(`Gagal rollback: stok baik tersisa ${item.stokBaik} ${item.satuan}, kurang dari ${qty}.`, 'error');
-            return;
-          }
+          if (item.stokBaik - qty < 0) { showToast(`Gagal rollback: stok baik tersisa ${item.stokBaik} ${item.satuan}.`, 'error'); return; }
           item.stokBaik -= qty;
         } else if (tx.type === 'KELUAR') {
           item.stokBaik += qty;
         } else if (tx.type === 'RUSAK') {
-          if (item.stokRusak - qty < 0) {
-            showToast(`Gagal rollback: stok rusak tersisa ${item.stokRusak} ${item.satuan}.`, 'error');
-            return;
-          }
+          if (item.stokRusak - qty < 0) { showToast(`Gagal rollback: stok rusak tersisa ${item.stokRusak} ${item.satuan}.`, 'error'); return; }
           item.stokRusak -= qty;
           item.stokBaik += qty;
         }
@@ -2981,12 +2852,8 @@ enqueueCloudSync({
       }
 
       saveData();
-      updateKPIs();
-      renderInventory();
-      renderHistory();
-      if (activeDetailItemId && item && activeDetailItemId === item.id) {
-        openDetailModal(item.id);
-      }
+      updateKPIs(); renderInventory(); renderHistory();
+      if (activeDetailItemId && item && activeDetailItemId === item.id) openDetailModal(item.id);
       closeCancelTxModal();
     }
 
@@ -3034,11 +2901,14 @@ enqueueCloudSync({
 
     function openScannerModal() {
       document.getElementById('manual-scan-code').value = '';
+      const st = document.getElementById('scanner-status');
+      if (st) st.textContent = 'Arahkan kamera atau ketik kode di bawah.';
       showModalAnimated('scanner-modal');
       if (typeof Html5Qrcode !== 'undefined') {
         try {
           html5QrScanner = new Html5Qrcode('barcode-reader');
-          html5QrScanner.start({ facingMode: 'environment' }, { fps: 10 }, txt => processScan(txt), () => {}).catch(() => {});
+          html5QrScanner.start({ facingMode: 'environment' }, { fps: 10 }, txt => processScan(txt), () => {})
+            .catch(() => { if (st) st.textContent = 'Kamera tidak tersedia, ketik kode di bawah.'; });
         } catch (e) {}
       }
     }
@@ -3144,8 +3014,6 @@ enqueueCloudSync({
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       }).from(el).save().finally(() => { txt.textContent = 'Unduh PDF'; });
     }
-
-    let activeDocTxId = null;
 
     function openDocModal(txId) {
       const tx = appHistory.find(h => h.id === txId);
@@ -3268,19 +3136,6 @@ enqueueCloudSync({
       }).from(el).save().finally(() => { txt.textContent = 'Unduh PDF'; });
     }
 
-    const STORAGE_SURAT = 'forestopia_surat_list';
-    let suratList = [];
-    let currentSuratMode = 'FPB';
-    let currentSuratFilter = 'SEMUA';
-
-    function loadSuratData() {
-      suratList = [];
-    }
-
-    function saveSuratData() {
-      scheduleFullCloudSync(150);
-    }
-
     function generateSuratNo(type, dateStr) {
       const d = (dateStr || getTodayISO()).replace(/-/g, '').slice(0, 6) || '202612';
       const head = `${type}/FOR/${d}/`;
@@ -3333,7 +3188,7 @@ enqueueCloudSync({
       const e = document.getElementById('fct-end')?.value;
       const out = document.getElementById('fct-days');
       if (!s || !e || !out) return;
-      const diff = Math.floor((new Date(e) - new Date(s)) / (1000 * 60 * 60 * 24)) + 1;
+      const diff = Math.round((parseDateToMs(e) - parseDateToMs(s)) / (1000 * 60 * 60 * 24)) + 1;
       out.value = diff > 0 ? `${diff} hari` : 'Tanggal tidak valid';
     }
 
@@ -3395,12 +3250,8 @@ enqueueCloudSync({
         joinDate: document.getElementById('fph-join-date').value || '-',
         phone: document.getElementById('fph-phone').value.trim() || '-',
         address: document.getElementById('fph-address').value.trim() || '-',
-        amount: formatNumId(totalNum),
-        totalNum,
-        months,
-        monthly: formatNumId(monthlyNum),
-        method,
-        tenor: `${months} bulan (${method})`,
+        amount: formatNumId(totalNum), totalNum, months, monthly: formatNumId(monthlyNum),
+        method, tenor: `${months} bulan (${method})`,
         due: document.getElementById('fph-due').value || '-',
         reason: document.getElementById('fph-reason').value.trim()
       };
@@ -3419,7 +3270,7 @@ enqueueCloudSync({
       e.preventDefault();
       const start = document.getElementById('fct-start').value;
       const end = document.getElementById('fct-end').value;
-      const diff = Math.floor((new Date(end) - new Date(start)) / (1000 * 60 * 60 * 24)) + 1;
+      const diff = Math.round((parseDateToMs(end) - parseDateToMs(start)) / (1000 * 60 * 60 * 24)) + 1;
       if (diff <= 0) { showToast('Tanggal selesai harus setelah tanggal mulai.', 'error'); return; }
       const date = document.getElementById('fct-date').value || getTodayISO();
       const docNo = generateSuratNo('FCT', date);
@@ -3455,8 +3306,6 @@ enqueueCloudSync({
       refreshSuratBadges();
       showToast('Riwayat surat dihapus.', 'info');
     }
-
-    let activeEditSuratId = null;
 
     function openEditSuratModal(id) {
       const s = suratList.find(x => x.id === id);
@@ -3503,10 +3352,7 @@ enqueueCloudSync({
       showModalAnimated('edit-surat-modal');
     }
 
-    function closeEditSuratModal() {
-      activeEditSuratId = null;
-      hideModalAnimated('edit-surat-modal');
-    }
+    function closeEditSuratModal() { activeEditSuratId = null; hideModalAnimated('edit-surat-modal'); }
 
     function submitEditSurat(e) {
       e.preventDefault();
@@ -3534,284 +3380,235 @@ enqueueCloudSync({
         const months = Math.max(1, parseInt(document.getElementById('edit-fph-months').value, 10) || 1);
         const monthlyNum = totalNum > 0 ? Math.ceil(totalNum / months) : 0;
         const method = document.getElementById('edit-fph-method').value || 'Potong gaji';
-        s.totalNum = totalNum;
-        s.amount = formatNumId(totalNum);
-        s.months = months;
-        s.monthly = formatNumId(monthlyNum);
-        s.method = method;
-        s.tenor = `${months} bulan (${method})`;
+        s.totalNum = totalNum; s.amount = formatNumId(totalNum); s.months = months;
+        s.monthly = formatNumId(monthlyNum); s.method = method; s.tenor = `${months} bulan (${method})`;
         s.due = document.getElementById('edit-fph-due').value || '-';
       } else if (s.type === 'FCT') {
         const start = document.getElementById('edit-fct-start').value;
         const end = document.getElementById('edit-fct-end').value;
-        const diff = Math.floor((new Date(end) - new Date(start)) / (1000 * 60 * 60 * 24)) + 1;
-        if (diff <= 0) {
-          showToast('Tanggal selesai harus setelah tanggal mulai.', 'error');
-          return;
-        }
+        const diff = Math.round((parseDateToMs(end) - parseDateToMs(start)) / (1000 * 60 * 60 * 24)) + 1;
+        if (diff <= 0) { showToast('Tanggal selesai harus setelah tanggal mulai.', 'error'); return; }
         s.role = document.getElementById('edit-fct-role').value.trim();
         s.leaveType = document.getElementById('edit-fct-type').value;
-        s.start = start;
-        s.end = end;
-        s.days = `${diff} hari`;
+        s.start = start; s.end = end; s.days = `${diff} hari`;
         s.backup = document.getElementById('edit-fct-backup').value.trim() || '-';
       }
 
       saveSuratData();
       renderSuratList();
       closeEditSuratModal();
-      showToast('Data surat berhasil diperbarui.', 'success');
+      showToast('Perubahan surat disimpan.', 'success');
     }
 
-    // === FITUR PERSETUJUAN KHUSUS OWNER (IB. SHERITA) ===
-    const OWNER_PASSWORD = 'busher';
-    const STORAGE_OWNER_SIG = 'forestopia_owner_signature_v1';
-    let ownerSigCanvas = null;
-    let ownerSigCtx = null;
+    function getOwnerApprovalBadge(s) {
+      const dec = String(s?.ownerDecision || '').toUpperCase();
+      if (dec === 'ACC') return '<span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300">ACC OWNER</span>';
+      if (dec === 'REVISI') return '<span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-300">REVISI OWNER</span>';
+      if (dec === 'DITOLAK') return '<span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-300">DITOLAK OWNER</span>';
+      return '<span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">MENUNGGU ACC</span>';
+    }
+
+    // === TTD / PARAF DIGITAL OWNER (CANVAS + DPR) ===
+    let ownerSigHasDrawn = false;
     let ownerSigDrawing = false;
-    let ownerSigHasStroke = false;
-    let ownerSigBound = false;
+    let ownerSigInited = false;
 
     function initOwnerSigCanvas() {
-      ownerSigCanvas = document.getElementById('owner-sig-canvas');
-      if (!ownerSigCanvas) return;
-      ownerSigCtx = ownerSigCanvas.getContext('2d');
-      ownerSigCtx.lineWidth = 2.6;
-      ownerSigCtx.lineCap = 'round';
-      ownerSigCtx.lineJoin = 'round';
-      ownerSigCtx.strokeStyle = '#14532d';
+      const canvas = document.getElementById('owner-sig-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = canvas.clientWidth || 360;
+      const cssH = canvas.clientHeight || 108;
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#0f172a';
+      ctx.clearRect(0, 0, cssW, cssH);
+      ownerSigHasDrawn = false;
+      const hint = document.getElementById('owner-sig-hint');
+      if (hint) hint.classList.remove('hidden');
 
-      if (ownerSigBound) return;
-      ownerSigBound = true;
+      if (ownerSigInited) return;
+      ownerSigInited = true;
 
       const getPos = (e) => {
-        const rect = ownerSigCanvas.getBoundingClientRect();
-        const scaleX = ownerSigCanvas.width / (rect.width || 1);
-        const scaleY = ownerSigCanvas.height / (rect.height || 1);
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
+        const rect = canvas.getBoundingClientRect();
+        const src = e.touches && e.touches[0] ? e.touches[0] : e;
+        return { x: src.clientX - rect.left, y: src.clientY - rect.top };
       };
-
       const startDraw = (e) => {
         e.preventDefault();
         ownerSigDrawing = true;
-        ownerSigHasStroke = true;
-        const hint = document.getElementById('owner-sig-hint');
-        if (hint) hint.classList.add('hidden');
         const p = getPos(e);
-        ownerSigCtx.beginPath();
-        ownerSigCtx.moveTo(p.x, p.y);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ownerSigHasDrawn = true;
+        document.getElementById('owner-sig-hint')?.classList.add('hidden');
       };
-
       const moveDraw = (e) => {
         if (!ownerSigDrawing) return;
         e.preventDefault();
         const p = getPos(e);
-        ownerSigCtx.lineTo(p.x, p.y);
-        ownerSigCtx.stroke();
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
       };
+      const endDraw = () => { ownerSigDrawing = false; };
 
-      const endDraw = () => {
-        if (!ownerSigDrawing) return;
-        ownerSigDrawing = false;
-        ownerSigCtx.closePath();
-      };
-
-      ownerSigCanvas.addEventListener('mousedown', startDraw);
-      ownerSigCanvas.addEventListener('mousemove', moveDraw);
-      window.addEventListener('mouseup', endDraw);
-      ownerSigCanvas.addEventListener('touchstart', startDraw, { passive: false });
-      ownerSigCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+      canvas.addEventListener('pointerdown', startDraw);
+      canvas.addEventListener('pointermove', moveDraw);
+      window.addEventListener('pointerup', endDraw);
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
       window.addEventListener('touchend', endDraw);
     }
 
     function clearOwnerSigCanvas() {
-      initOwnerSigCanvas();
-      if (ownerSigCtx && ownerSigCanvas) {
-        ownerSigCtx.clearRect(0, 0, ownerSigCanvas.width, ownerSigCanvas.height);
-      }
-      ownerSigHasStroke = false;
-      const hint = document.getElementById('owner-sig-hint');
-      if (hint) hint.classList.remove('hidden');
+      const canvas = document.getElementById('owner-sig-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ownerSigHasDrawn = false;
+      document.getElementById('owner-sig-hint')?.classList.remove('hidden');
     }
 
     function getOwnerSigDataUrl() {
-      if (ownerSigHasStroke && ownerSigCanvas) {
-        const dataUrl = ownerSigCanvas.toDataURL('image/png');
-        try { localStorage.setItem(STORAGE_OWNER_SIG, dataUrl); } catch (e) {}
-        return dataUrl;
-      }
-      try {
-        return localStorage.getItem(STORAGE_OWNER_SIG) || '';
-      } catch (e) {
-        return '';
-      }
-    }
-
-    let activeOwnerSuratId = null;
-
-    function getOwnerStatusBadge(s) {
-      const st = s.ownerStatus || '';
-      if (st === 'ACC') {
-        return '<span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300">ACC Owner</span>';
-      }
-      if (st === 'REVISI') {
-        return '<span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-300">Perlu Revisi</span>';
-      }
-      if (st === 'DITOLAK') {
-        return '<span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-300">Ditolak Owner</span>';
-      }
-      return '<span class="text-[9px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 border border-slate-200">Menunggu ACC</span>';
-    }
-
-    function selectOwnerDecision(dec) {
-      const inp = document.getElementById('owner-decision-value');
-      if (inp) inp.value = dec;
-      const reqEl = document.getElementById('owner-note-req');
-      if (reqEl) {
-        reqEl.textContent = dec === 'ACC' ? '(opsional untuk ACC)' : '(wajib diisi untuk Revisi / Tolak)';
-        reqEl.className = dec === 'ACC' ? 'text-slate-400 font-normal' : 'text-rose-600 font-bold';
-      }
-      const styles = {
-        ACC: ['owner-btn-acc', 'bg-emerald-600 text-white border-emerald-600 shadow-sm', 'bg-emerald-50 text-emerald-800 border-emerald-200'],
-        REVISI: ['owner-btn-revisi', 'bg-amber-500 text-white border-amber-500 shadow-sm', 'bg-amber-50 text-amber-800 border-amber-200'],
-        DITOLAK: ['owner-btn-tolak', 'bg-rose-600 text-white border-rose-600 shadow-sm', 'bg-rose-50 text-rose-800 border-rose-200']
-      };
-      Object.keys(styles).forEach(k => {
-        const [id, activeCls, idleCls] = styles[k];
-        const btn = document.getElementById(id);
-        if (!btn) return;
-        btn.className = `owner-dec-btn px-2 py-2.5 rounded-xl border text-xs font-extrabold transition ${k === dec ? activeCls : idleCls}`;
-      });
-      const sigWrap = document.getElementById('owner-sig-wrap');
-      if (sigWrap) sigWrap.classList.toggle('hidden', dec !== 'ACC');
+      const canvas = document.getElementById('owner-sig-canvas');
+      if (!canvas || !ownerSigHasDrawn) return '';
+      try { return canvas.toDataURL('image/png'); } catch (e) { return ''; }
     }
 
     function openOwnerApprovalModal(id) {
       const s = suratList.find(x => x.id === id);
       if (!s) return;
-      activeOwnerSuratId = id;
-      const labelMap = { FPB: 'Permintaan Barang', FPH: 'Pengajuan Hutang / Kasbon', FCT: 'Cuti / Izin Karyawan' };
-      let infoLine = '';
-      if (s.type === 'FPB') infoLine = `${escapeHtml(s.item)} (${s.qty} ${escapeHtml(s.unit)})`;
-      else if (s.type === 'FPH') infoLine = `Rp ${escapeHtml(s.amount)} &bull; ${escapeHtml(s.months || 1)} bln`;
-      else infoLine = `${escapeHtml(s.leaveType)} (${escapeHtml(s.days)})`;
+      activeOwnerSuratId = s.id;
+      const typeLabel = s.type === 'FPB' ? 'Permintaan Barang' : s.type === 'FPH' ? 'Pengajuan Hutang' : 'Cuti Karyawan';
+      const detailLine = s.type === 'FPB'
+        ? `${escapeHtml(s.item)} (${s.qty} ${escapeHtml(s.unit)}) • ${escapeHtml(s.dept)}`
+        : s.type === 'FPH'
+          ? `Pinjaman Rp ${escapeHtml(s.amount || '0')} • ${escapeHtml(s.tenor || '-')}`
+          : `${escapeHtml(s.leaveType)} • ${escapeHtml(s.days)}`;
 
       document.getElementById('owner-approval-summary').innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <span class="font-extrabold text-forest">${escapeHtml(s.docNo)}</span>
-          <span class="text-[10px] font-bold text-slate-500">${escapeHtml(s.date)}</span>
-        </div>
-        <div class="font-bold text-slate-800">${labelMap[s.type] || 'Surat'} &bull; ${escapeHtml(s.name)}</div>
-        <div class="text-slate-600">${infoLine}</div>
+        <div class="font-extrabold text-forest">${escapeHtml(s.docNo)} • ${typeLabel}</div>
+        <div class="text-slate-700">Pemohon: <b>${escapeHtml(s.name)}</b> (${escapeHtml(s.date)})</div>
+        <div class="text-slate-600">${detailLine}</div>
       `;
       document.getElementById('owner-note-input').value = s.ownerNote || '';
       document.getElementById('owner-password-input').value = '';
       const errEl = document.getElementById('owner-error-msg');
-      errEl.textContent = '';
       errEl.classList.add('hidden');
-      selectOwnerDecision(s.ownerStatus || 'ACC');
-      initOwnerSigCanvas();
-      clearOwnerSigCanvas();
-      let hasSavedSig = !!s.ownerSignature;
-      try { if (!hasSavedSig && localStorage.getItem(STORAGE_OWNER_SIG)) hasSavedSig = true; } catch (e) {}
-      const savedNote = document.getElementById('owner-sig-saved-note');
-      if (savedNote) savedNote.classList.toggle('hidden', !hasSavedSig);
+      errEl.textContent = '';
+
+      const savedSig = normalizePhotoUrl(s.ownerSignature) || safeGetOwnerSig();
+      const noteEl = document.getElementById('owner-sig-saved-note');
+      if (noteEl) noteEl.classList.toggle('hidden', !savedSig);
+
+      selectOwnerDecision(s.ownerDecision || 'ACC');
       showModalAnimated('owner-approval-modal');
+      setTimeout(initOwnerSigCanvas, 60);
     }
 
-    function closeOwnerApprovalModal() {
-      activeOwnerSuratId = null;
-      hideModalAnimated('owner-approval-modal');
+    function closeOwnerApprovalModal() { activeOwnerSuratId = null; hideModalAnimated('owner-approval-modal'); }
+
+    function selectOwnerDecision(dec) {
+      const val = ['ACC', 'REVISI', 'DITOLAK'].includes(dec) ? dec : 'ACC';
+      document.getElementById('owner-decision-value').value = val;
+      const reqEl = document.getElementById('owner-note-req');
+      if (reqEl) {
+        reqEl.textContent = val === 'ACC' ? '(opsional untuk ACC)' : '(wajib diisi untuk Revisi / Tolak)';
+        reqEl.className = val === 'ACC' ? 'text-slate-400 font-normal' : 'text-rose-600 font-bold';
+      }
+      const map = {
+        ACC: ['owner-btn-acc', 'ring-2 ring-emerald-600 bg-emerald-600 text-white border-emerald-600'],
+        REVISI: ['owner-btn-revisi', 'ring-2 ring-amber-600 bg-amber-600 text-white border-amber-600'],
+        DITOLAK: ['owner-btn-tolak', 'ring-2 ring-rose-600 bg-rose-600 text-white border-rose-600']
+      };
+      const base = {
+        ACC: 'owner-dec-btn px-2 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-extrabold transition hover:bg-emerald-100',
+        REVISI: 'owner-dec-btn px-2 py-2.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-xs font-extrabold transition hover:bg-amber-100',
+        DITOLAK: 'owner-dec-btn px-2 py-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 text-xs font-extrabold transition hover:bg-rose-100'
+      };
+      Object.keys(base).forEach(k => {
+        const el = document.getElementById(map[k][0]);
+        if (el) el.className = k === val ? `${base[k]} ${map[k][1]}` : base[k];
+      });
     }
 
     function submitOwnerApproval() {
       const s = suratList.find(x => x.id === activeOwnerSuratId);
       if (!s) return;
-      const dec = document.getElementById('owner-decision-value').value || 'ACC';
-      const note = document.getElementById('owner-note-input').value.trim();
       const pw = document.getElementById('owner-password-input').value;
       const errEl = document.getElementById('owner-error-msg');
-
       if (pw !== OWNER_PASSWORD) {
-        errEl.textContent = 'Password khusus owner salah. Akses ditolak.';
+        errEl.textContent = 'Password owner salah.';
         errEl.classList.remove('hidden');
         return;
       }
-      if ((dec === 'REVISI' || dec === 'DITOLAK') && !note) {
-        errEl.textContent = 'Mohon isi catatan owner agar pemohon mengetahui alasan revisi / penolakan.';
+      const decision = document.getElementById('owner-decision-value').value || 'ACC';
+      const note = document.getElementById('owner-note-input').value.trim();
+      if ((decision === 'REVISI' || decision === 'DITOLAK') && !note) {
+        errEl.textContent = 'Catatan wajib diisi untuk keputusan Revisi atau Tolak.';
         errEl.classList.remove('hidden');
         return;
       }
 
-      const now = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const drawnSig = getOwnerSigDataUrl();
+      const savedSig = normalizePhotoUrl(s.ownerSignature) || safeGetOwnerSig();
+      const finalSig = drawnSig || savedSig;
+      if (drawnSig) safeSetOwnerSig(drawnSig);
 
-      s.ownerStatus = dec;
+      s.ownerDecision = decision;
       s.ownerNote = note;
-      s.ownerApprovedAt = stamp;
-      s.ownerName = 'Ibu Sherita';
-      if (dec === 'ACC') {
-        const sigData = getOwnerSigDataUrl();
-        if (sigData) s.ownerSignature = sigData;
-      } else {
-        s.ownerSignature = '';
-      }
-
+      s.ownerSignature = finalSig;
+      s.ownerApprovedBy = 'Ibu Sherita';
+      s.ownerApprovedAt = getTodayISO();
       saveSuratData();
       renderSuratList();
+      const savedId = s.id;
       closeOwnerApprovalModal();
-      const msgMap = { ACC: 'Surat berhasil di-ACC oleh Owner.', REVISI: 'Status surat diubah ke Perlu Revisi.', DITOLAK: 'Surat ditandai Ditolak oleh Owner.' };
-      showToast(msgMap[dec] || 'Keputusan owner disimpan.', dec === 'DITOLAK' ? 'error' : 'success');
+      showToast(`Keputusan Owner (${decision}) tersimpan.`, 'success');
+      if (!document.getElementById('doc-modal')?.classList.contains('hidden')) openSuratDocModal(savedId);
     }
 
     function renderSuratList() {
       const box = document.getElementById('surat-history-list');
       if (!box) return;
-      const list = suratList.filter(s => currentSuratFilter === 'SEMUA' || s.type === currentSuratFilter);
+      const list = suratList.filter(s => currentSuratFilter === 'SEMUA' ? true : s.type === currentSuratFilter);
       if (!list.length) {
-        box.innerHTML = '<div class="md:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-400">Belum ada surat yang dibuat.</div>';
+        box.innerHTML = '<div class="md:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-400">Belum ada surat pengajuan.</div>';
         return;
       }
       box.innerHTML = list.map(s => {
-        const badgeMap = {
-          FPB: ['Barang', 'bg-forestSoft text-forest'],
-          FPH: ['Hutang', 'bg-amber-50 text-amber-800 border border-amber-200'],
-          FCT: ['Cuti', 'bg-sky-50 text-sky-800 border border-sky-200']
-        };
-        const [lbl, cls] = badgeMap[s.type] || ['Surat', 'bg-slate-100 text-slate-700'];
-        let detail = '';
-        if (s.type === 'FPB') detail = `${escapeHtml(s.item)} (${s.qty} ${escapeHtml(s.unit)})`;
-        else if (s.type === 'FPH') detail = `Rp ${escapeHtml(s.amount)} &bull; ${escapeHtml(s.months ? s.months + ' bln (Rp ' + s.monthly + '/bln)' : s.tenor)}`;
-        else detail = `${escapeHtml(s.leaveType)} &bull; ${escapeHtml(s.days)}`;
-        const ownerBadge = getOwnerStatusBadge(s);
-        const ownerNotePreview = s.ownerNote
-          ? `<div class="mt-1 text-[10px] rounded-lg px-2 py-1 border ${s.ownerStatus === 'ACC' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : s.ownerStatus === 'REVISI' ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-rose-50 border-rose-200 text-rose-800'}"><b>Catatan Owner:</b> ${escapeHtml(s.ownerNote)}</div>`
-          : '';
+        const typeLabel = s.type === 'FPB' ? 'Permintaan Barang' : s.type === 'FPH' ? 'Pengajuan Hutang' : 'Cuti Karyawan';
+        const badgeCls = s.type === 'FPB' ? 'bg-forestSoft text-forest' : s.type === 'FPH' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-sky-50 text-sky-800 border border-sky-200';
+        const summary = s.type === 'FPB'
+          ? `${escapeHtml(s.item)} (${s.qty} ${escapeHtml(s.unit)}) • ${escapeHtml(s.dept)}`
+          : s.type === 'FPH'
+            ? `Pinjaman Rp ${escapeHtml(s.amount || '0')} • ${escapeHtml(s.tenor || '-')}`
+            : `${escapeHtml(s.leaveType)} • ${escapeHtml(s.days)} (${escapeHtml(s.start)} s/d ${escapeHtml(s.end)})`;
+        const ownerNotePreview = s.ownerNote ? `<div class="text-[10px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1"><b>Catatan Owner:</b> ${escapeHtml(s.ownerNote)}</div>` : '';
         return `
-          <div onclick="openSuratDocModal('${escapeHtml(s.id)}')" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm hover:border-forest/40 cursor-pointer flex items-start justify-between gap-2.5 transition">
+          <div onclick="openSuratDocModal('${escapeHtml(s.id)}')" class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm hover:border-forest/40 cursor-pointer flex items-start justify-between gap-2.5 transition">
             <div class="min-w-0 flex-1 space-y-1">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md ${cls}">${lbl}</span>
-                ${ownerBadge}
+                <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md ${badgeCls}">${typeLabel}</span>
+                ${getOwnerApprovalBadge(s)}
                 <span class="text-[10px] font-bold text-forest">${escapeHtml(s.docNo)}</span>
                 <span class="text-[10px] text-slate-400">&bull; ${escapeHtml(s.date)}</span>
               </div>
-              <div class="text-xs font-extrabold text-slate-800 truncate">${escapeHtml(s.name)}</div>
-              <div class="text-[10px] text-slate-500 truncate">${detail}</div>
+              <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(s.name)}</div>
+              <div class="text-[11px] text-slate-600 truncate">${summary}</div>
               ${ownerNotePreview}
             </div>
-            <div class="flex flex-col gap-1 shrink-0 items-end">
-              <div class="flex items-center gap-1">
-                <button type="button" onclick="event.stopPropagation(); openSuratDocModal('${escapeHtml(s.id)}')" class="text-[10px] font-bold text-white bg-forest hover:bg-forestMid px-2.5 py-1 rounded-lg">Lihat</button>
-                <button type="button" onclick="event.stopPropagation(); openOwnerApprovalModal('${escapeHtml(s.id)}')" class="text-[10px] font-extrabold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-2.5 py-1 rounded-lg">ACC</button>
-              </div>
-              <div class="flex items-center gap-1">
-                <button type="button" onclick="event.stopPropagation(); openEditSuratModal('${escapeHtml(s.id)}')" class="text-[10px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg">Edit</button>
-                <button type="button" onclick="event.stopPropagation(); deleteSuratRecord('${escapeHtml(s.id)}')" class="text-[10px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg">Hapus</button>
-              </div>
+            <div class="flex flex-col gap-1 shrink-0">
+              <button type="button" onclick="event.stopPropagation(); openSuratDocModal('${escapeHtml(s.id)}')" class="text-[10px] font-bold text-white bg-forest hover:bg-forestMid px-2.5 py-1 rounded-lg">Lihat</button>
+              <button type="button" onclick="event.stopPropagation(); openOwnerApprovalModal('${escapeHtml(s.id)}')" class="text-[10px] font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-2.5 py-1 rounded-lg">ACC Owner</button>
+              <button type="button" onclick="event.stopPropagation(); openEditSuratModal('${escapeHtml(s.id)}')" class="text-[10px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg">Edit</button>
+              <button type="button" onclick="event.stopPropagation(); deleteSuratRecord('${escapeHtml(s.id)}')" class="text-[10px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg">Hapus</button>
             </div>
           </div>
         `;
@@ -3821,110 +3618,101 @@ enqueueCloudSync({
     function openSuratDocModal(id) {
       const s = suratList.find(x => x.id === id);
       if (!s) return;
+      activeDocTxId = s.id;
       const titleMap = {
-        FPB: 'SURAT PERMINTAAN BARANG',
-        FPH: 'SURAT PENGAJUAN HUTANG / KASBON',
-        FCT: 'SURAT PERMOHONAN CUTI KARYAWAN'
+        FPB: 'FORM PERMINTAAN BARANG (FPB)',
+        FPH: 'FORM PENGAJUAN HUTANG / KASBON (FPH)',
+        FCT: 'FORM PERMOHONAN CUTI KARYAWAN (FCT)'
       };
-      const title = titleMap[s.type] || 'SURAT RESMI FORESTOPIA';
-      document.getElementById('doc-modal-title').textContent = title;
+      const docTitle = titleMap[s.type] || 'SURAT RESMI FORESTOPIA';
+      document.getElementById('doc-modal-title').textContent = docTitle;
       document.getElementById('doc-modal-subtitle').textContent = `No. ${s.docNo}`;
 
       let bodyHtml = '';
       if (s.type === 'FPB') {
         bodyHtml = `
-          <div class="pdf-section-title">1. Informasi Pemohon</div>
-          <table class="pdf-data-table"><tbody>
-            <tr><td style="width:32%;font-weight:bold;background:#f8fafc;">Nama Pemohon</td><td>${escapeHtml(s.name)}</td></tr>
-            <tr><td style="font-weight:bold;background:#f8fafc;">Departemen / Area</td><td>${escapeHtml(s.dept)}</td></tr>
-            <tr><td style="font-weight:bold;background:#f8fafc;">Tingkat Urgensi</td><td><b>${escapeHtml(s.urgency)}</b></td></tr>
+          <table class="pdf-data-table"><thead><tr><th style="width:35%;">Field</th><th>Keterangan</th></tr></thead><tbody>
+            <tr><td><b>Departemen / Area</b></td><td>${escapeHtml(s.dept)}</td></tr>
+            <tr><td><b>Nama Pemohon</b></td><td>${escapeHtml(s.name)}</td></tr>
+            <tr><td><b>Tingkat Urgensi</b></td><td>${escapeHtml(s.urgency)}</td></tr>
+            <tr><td><b>Nama Barang</b></td><td><b>${escapeHtml(s.item)}</b></td></tr>
+            <tr><td><b>Jumlah &amp; Satuan</b></td><td><b>${s.qty} ${escapeHtml(s.unit)}</b></td></tr>
+            <tr><td><b>Alasan / Kebutuhan</b></td><td>${escapeHtml(s.reason)}</td></tr>
           </tbody></table>
-          <div class="pdf-section-title">2. Rincian Barang yang Diminta</div>
-          <table class="pdf-data-table"><thead><tr><th style="width:8%;">No</th><th style="width:52%;">Nama Barang</th><th style="width:20%;text-align:center;">Qty</th><th style="width:20%;">Satuan</th></tr></thead><tbody>
-            <tr><td style="text-align:center;">1</td><td><b>${escapeHtml(s.item)}</b></td><td style="text-align:center;font-weight:bold;">${s.qty}</td><td>${escapeHtml(s.unit)}</td></tr>
-          </tbody></table>
-          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;padding:10px 12px;margin-bottom:18px;font-size:9.5px;"><b>Alasan / Kebutuhan:</b><br>${escapeHtml(s.reason)}</div>
         `;
       } else if (s.type === 'FPH') {
-        const totalNum = s.totalNum || parseInt(String(s.amount || '').replace(/\D/g, ''), 10) || 0;
-        const months = s.months || 1;
-        const monthlyStr = s.monthly || formatNumId(Math.ceil(totalNum / months));
-        const methodStr = s.method || 'Potong gaji';
+        const totalNum = Number(s.totalNum) || Number(String(s.amount || '0').replace(/\D/g, '')) || 0;
+        const months = Math.max(1, Number(s.months) || 1);
+        const monthlyStr = s.monthly || formatNumId(totalNum > 0 ? Math.ceil(totalNum / months) : 0);
         bodyHtml = `
-          <div class="pdf-section-title">1. Data Karyawan</div>
-          <table class="pdf-data-table"><tbody>
-            <tr><td style="width:32%;font-weight:bold;background:#f8fafc;">Nama Lengkap</td><td>${escapeHtml(s.name)}</td></tr>
-            <tr><td style="font-weight:bold;background:#f8fafc;">No. Rek Karyawan</td><td>${escapeHtml(s.nik || '-')}</td></tr>
-            <tr><td style="font-weight:bold;background:#f8fafc;">Jabatan / Area</td><td>${escapeHtml(s.role)}</td></tr>
-            <tr><td style="font-weight:bold;background:#f8fafc;">Mulai Bekerja Sejak</td><td>${escapeHtml(s.joinDate || '-')}</td></tr>
-            <tr><td style="font-weight:bold;background:#f8fafc;">No. HP / WhatsApp</td><td>${escapeHtml(s.phone || '-')}</td></tr>
-            <tr><td style="font-weight:bold;background:#f8fafc;">Alamat Domisili</td><td>${escapeHtml(s.address || '-')}</td></tr>
+          <table class="pdf-data-table"><thead><tr><th style="width:35%;">Field</th><th>Keterangan</th></tr></thead><tbody>
+            <tr><td><b>Nama Karyawan</b></td><td><b>${escapeHtml(s.name)}</b></td></tr>
+            <tr><td><b>No. Rek Karyawan</b></td><td>${escapeHtml(s.nik || '-')}</td></tr>
+            <tr><td><b>Jabatan / Area</b></td><td>${escapeHtml(s.role || '-')}</td></tr>
+            <tr><td><b>Mulai Bekerja Sejak</b></td><td>${escapeHtml(s.joinDate || '-')}</td></tr>
+            <tr><td><b>No. HP / WhatsApp</b></td><td>${escapeHtml(s.phone || '-')}</td></tr>
+            <tr><td><b>Alamat Domisili</b></td><td>${escapeHtml(s.address || '-')}</td></tr>
+            <tr><td><b>Total Pinjaman</b></td><td><b>Rp ${escapeHtml(s.amount || formatNumId(totalNum))}</b></td></tr>
+            <tr><td><b>Lama Cicilan</b></td><td>${months} bulan</td></tr>
+            <tr><td><b>Cicilan / Bulan</b></td><td><b>Rp ${escapeHtml(monthlyStr)}</b></td></tr>
+            <tr><td><b>Metode Pengembalian</b></td><td>${escapeHtml(s.method || s.tenor || '-')}</td></tr>
+            <tr><td><b>Jatuh Tempo / Mulai</b></td><td>${escapeHtml(s.due || '-')}</td></tr>
+            <tr><td><b>Keperluan</b></td><td>${escapeHtml(s.reason)}</td></tr>
           </tbody></table>
-          <div class="pdf-section-title">2. Rincian Pengajuan Hutang / Kasbon</div>
-          <table class="pdf-data-table"><tbody>
-            <tr><td style="width:32%;font-weight:bold;background:#f8fafc;">Total Pinjaman</td><td><b>Rp ${escapeHtml(s.amount)}</b></td></tr>
-            <tr><td style="font-weight:bold;background:#f8fafc;">Lama Cicilan</td><td>${escapeHtml(months)} bulan</td></tr>
-            <tr><td style="font-weight:bold;background:#f8fafc;">Estimasi Cicilan / Bulan</td><td><b style="color:#14532d;">Rp ${escapeHtml(monthlyStr)} / bulan</b></td></tr>
-            <tr><td style="font-weight:bold;background:#f8fafc;">Metode Pengembalian</td><td>${escapeHtml(methodStr)}</td></tr>
-            <tr><td style="font-weight:bold;background:#f8fafc;">Tanggal Jatuh Tempo</td><td>${escapeHtml(s.due || '-')}</td></tr>
-            <tr><td style="font-weight:bold;background:#f8fafc;">Keperluan</td><td>${escapeHtml(s.reason)}</td></tr>
-          </tbody></table>
-          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;padding:10px 12px;margin-bottom:14px;font-size:9px;line-height:1.5;">
-            <b>Pernyataan &amp; Ketentuan Pembayaran:</b><br>
-            Saya yang bertanda tangan di bawah ini menyatakan bersedia mengembalikan pinjaman tersebut sebesar <b>Rp ${escapeHtml(s.amount)}</b> dalam <b>${escapeHtml(months)} kali cicilan</b> sebesar <b>Rp ${escapeHtml(monthlyStr)}/bulan</b> melalui metode <b>${escapeHtml(methodStr)}</b> sesuai kesepakatan dengan manajemen.<br>
-            <span style="display:inline-block;margin-top:4px;color:#14532d;"><b>Catatan Rekening Perusahaan:</b> Pembayaran melalui <b>Bank BCA 0063591995 a/n Tiffany Sherita Suparman</b> / pembayaran cash.</span>
+          <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:6px;padding:8px 10px;margin-bottom:14px;font-size:9px;color:#14532d;">
+            <b>Catatan Pembayaran:</b> Pembayaran melalui <b>Bank BCA 0063591995 a/n Tiffany Sherita Suparman</b> / pembayaran cash.
           </div>
         `;
       } else {
         bodyHtml = `
-          <div class="pdf-section-title">1. Data Karyawan</div>
-          <table class="pdf-data-table"><tbody>
-            <tr><td style="width:32%;font-weight:bold;background:#f8fafc;">Nama Karyawan</td><td>${escapeHtml(s.name)}</td></tr>
-            <tr><td style="font-weight:bold;background:#f8fafc;">Jabatan / Area</td><td>${escapeHtml(s.role)}</td></tr>
-            <tr><td style="font-weight:bold;background:#f8fafc;">Pengganti / Backup</td><td>${escapeHtml(s.backup || '-')}</td></tr>
-          </tbody></table>
-          <div class="pdf-section-title">2. Rincian Cuti / Izin</div>
-          <table class="pdf-data-table"><tbody>
-            <tr><td style="width:32%;font-weight:bold;background:#f8fafc;">Jenis Cuti / Izin</td><td><b>${escapeHtml(s.leaveType)}</b></td></tr>
-            <tr><td style="font-weight:bold;background:#f8fafc;">Periode</td><td>${escapeHtml(s.start)} s/d ${escapeHtml(s.end)} (<b>${escapeHtml(s.days)}</b>)</td></tr>
-            <tr><td style="font-weight:bold;background:#f8fafc;">Alasan</td><td>${escapeHtml(s.reason)}</td></tr>
+          <table class="pdf-data-table"><thead><tr><th style="width:35%;">Field</th><th>Keterangan</th></tr></thead><tbody>
+            <tr><td><b>Nama Karyawan</b></td><td><b>${escapeHtml(s.name)}</b></td></tr>
+            <tr><td><b>Jabatan / Area</b></td><td>${escapeHtml(s.role || '-')}</td></tr>
+            <tr><td><b>Jenis Cuti / Izin</b></td><td>${escapeHtml(s.leaveType)}</td></tr>
+            <tr><td><b>Periode Cuti</b></td><td><b>${escapeHtml(s.start)}</b> s/d <b>${escapeHtml(s.end)}</b> (${escapeHtml(s.days)})</td></tr>
+            <tr><td><b>Pengganti / Backup</b></td><td>${escapeHtml(s.backup || '-')}</td></tr>
+            <tr><td><b>Alasan Cuti / Izin</b></td><td>${escapeHtml(s.reason)}</td></tr>
           </tbody></table>
         `;
       }
 
-      const ownerBoxHtml = s.ownerStatus
-        ? `<div style="margin:12px 0 10px 0;padding:10px 12px;border-radius:6px;border:1.5px solid ${s.ownerStatus === 'ACC' ? '#16a34a' : s.ownerStatus === 'REVISI' ? '#d97706' : '#e11d48'};background:${s.ownerStatus === 'ACC' ? '#f0fdf4' : s.ownerStatus === 'REVISI' ? '#fffbeb' : '#fff1f2'};font-size:9.5px;line-height:1.45;">
-            <div style="font-weight:bold;color:${s.ownerStatus === 'ACC' ? '#14532d' : s.ownerStatus === 'REVISI' ? '#92400e' : '#9f1239'};margin-bottom:3px;">
-              STATUS PERSETUJUAN OWNER: ${s.ownerStatus === 'ACC' ? 'DISETUJUI (ACC)' : s.ownerStatus === 'REVISI' ? 'PERLU REVISI' : 'DITOLAK'}
-              ${s.ownerApprovedAt ? ` &bull; <span style="font-weight:normal;color:#475569;">${escapeHtml(s.ownerApprovedAt)}</span>` : ''}
-            </div>
-            ${s.ownerNote ? `<div style="color:#1e293b;"><b>Catatan Owner:</b> ${escapeHtml(s.ownerNote)}</div>` : '<div style="color:#64748b;">Tidak ada catatan tambahan dari Owner.</div>'}
-          </div>`
+      const dec = String(s.ownerDecision || '').toUpperCase();
+      const decColor = dec === 'ACC' ? '#14532d' : dec === 'REVISI' ? '#92400e' : dec === 'DITOLAK' ? '#9f1239' : '#475569';
+      const decBg = dec === 'ACC' ? '#dcfce7' : dec === 'REVISI' ? '#fef3c7' : dec === 'DITOLAK' ? '#ffe4e6' : '#f1f5f9';
+      const decText = dec === 'ACC' ? 'DISETUJUI (ACC)' : dec === 'REVISI' ? 'PERLU REVISI' : dec === 'DITOLAK' ? 'DITOLAK' : 'MENUNGGU PERSETUJUAN OWNER';
+      const ownerSigSrc = normalizePhotoUrl(s.ownerSignature) || safeGetOwnerSig();
+      const ownerSigHtml = dec === 'ACC' && ownerSigSrc
+        ? `<img src="${escapeHtml(ownerSigSrc)}" alt="TTD Ibu Sherita" class="pdf-sign-img" />`
         : '';
 
-      const ownerSignLabel = s.ownerStatus === 'ACC'
-        ? `<span style="color:#14532d;font-weight:bold;">&#10003; DISETUJUI</span><br>Ibu Sherita (Owner)`
-        : s.ownerStatus === 'REVISI'
-          ? `<span style="color:#b45309;font-weight:bold;">PERLU REVISI</span><br>Ibu Sherita (Owner)`
-          : s.ownerStatus === 'DITOLAK'
-            ? `<span style="color:#be123c;font-weight:bold;">&#10007; DITOLAK</span><br>Ibu Sherita (Owner)`
-            : 'Ibu Sherita (Owner)';
+      const ownerBoxHtml = `
+        <div style="background:${decBg};border:1px solid ${decColor};border-radius:6px;padding:10px 12px;margin-bottom:16px;font-size:9.5px;color:#0f172a;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+            <b style="color:${decColor};">STATUS OWNER: ${decText}</b>
+            <span style="font-size:8.5px;color:#475569;">${s.ownerApprovedAt ? `Update: ${escapeHtml(s.ownerApprovedAt)}` : ''}</span>
+          </div>
+          <div><b>Catatan Owner:</b> ${escapeHtml(s.ownerNote || (dec === 'ACC' ? 'Disetujui.' : '-'))}</div>
+        </div>
+      `;
 
       document.getElementById('doc-printable-area').innerHTML = `
         <table class="pdf-header-table"><tr>
           <td>
             <div class="pdf-kicker">FORESTOPIA ADMINISTRATION</div>
-            <div class="pdf-title">${title}</div>
-            <div class="pdf-subtitle">Villa Forestopia &bull; Dokumen Administrasi Internal</div>
+            <div class="pdf-title">${escapeHtml(docTitle)}</div>
+            <div class="pdf-subtitle">Villa Forestopia &bull; Dokumen Administrasi &amp; Perizinan</div>
           </td>
-          <td class="pdf-meta-cell">No. Surat: <b>${escapeHtml(s.docNo)}</b><br>Tanggal: <b>${escapeHtml(s.date)}</b></td>
+          <td class="pdf-meta-cell">
+            No. Surat: <b>${escapeHtml(s.docNo)}</b><br>
+            Tanggal: <b>${escapeHtml(s.date)}</b>
+          </td>
         </tr></table>
         ${bodyHtml}
         ${ownerBoxHtml}
         <table class="pdf-sign-table"><tr>
           <td>Pemohon,<div class="pdf-sign-space"></div><div class="pdf-sign-line">${escapeHtml(s.name)}</div></td>
-          <td>Diperiksa,<div class="pdf-sign-space"></div><div class="pdf-sign-line">SPV / Admin</div></td>
-          <td>Menyetujui,<div class="pdf-sign-space">${s.ownerStatus === 'ACC' && s.ownerSignature ? `<img src="${s.ownerSignature}" alt="TTD Ibu Sherita" class="pdf-sign-img" />` : ''}</div><div class="pdf-sign-line">${ownerSignLabel}</div></td>
+          <td>Diperiksa,<div class="pdf-sign-space"></div><div class="pdf-sign-line">Supervisor / HRD</div></td>
+          <td>Menyetujui (Owner),<div class="pdf-sign-space">${ownerSigHtml}</div><div class="pdf-sign-line">Ibu Sherita</div></td>
         </tr></table>
         <div class="pdf-footer-note">Dokumen ini dibuat otomatis oleh Sistem Inventaris Forestopia &bull; ${escapeHtml(s.docNo)}</div>
       `;
@@ -3932,30 +3720,26 @@ enqueueCloudSync({
     }
 
     function initApp() {
-      loadData();
-      loadSuratData();
-      document.getElementById('tx-date').value = getTodayISO();
-      const newDateEl = document.getElementById('new-item-date');
-      if (newDateEl) newDateEl.value = getTodayISO();
-      ['fpb-date', 'fph-date', 'fct-date', 'fct-start', 'fct-end'].forEach(id => {
+      const today = getTodayISO();
+      ['tx-date', 'quick-date', 'damage-date', 'repair-date', 'opname-date', 'new-item-date', 'fpb-date', 'fph-date', 'fct-date', 'fct-start', 'fct-end'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.value = getTodayISO();
+        if (el) el.value = today;
       });
+      calcKasbonPreview();
+      calcLeaveDays();
       refreshTxDocNo();
       refreshNewItemDocNo();
       refreshSuratBadges();
-      calcKasbonPreview();
       updateKPIs();
       renderInventory();
       renderHistory();
       renderSuratList();
-      updateAutoCodePreview();
       populateItemSelect();
-      setFormTxType('MASUK');
+      updateAutoCodePreview();
       pullFromCloud(true, true);
     }
 
-    document.addEventListener('DOMContentLoaded', initApp);
+    window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
 </html>
