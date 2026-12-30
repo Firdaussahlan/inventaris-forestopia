@@ -1567,7 +1567,7 @@
     }
 
     // FIX: Timeout 20 detik + parse JSON aman agar request tidak pernah menggantung selamanya
-    async function postCloudAction(payload, timeoutMs = 20000) {
+    async function postCloudAction(payload, timeoutMs = 60000) {
       if (!API_URL || API_URL.includes('ISI_')) throw new Error('API_URL belum dikonfigurasi');
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -1599,7 +1599,7 @@
         .then(async () => {
           try {
             isSyncingCloud = true;
-            const data = await postCloudAction(payload, 20000);
+            const data = await postCloudAction(payload, 60000));
             if (data && data.status === 'ok') {
               lastCloudSyncAt = Date.now();
               updateCloudBadge('ok', 'Online');
@@ -1657,13 +1657,13 @@
       clearTimeout(cloudSyncTimer);
       cloudSyncTimer = setTimeout(() => {
         const { itemsPayload, historyPayload, suratPayload, ownerSignature } = buildPhotoSyncPayload();
-        enqueueCloudSync({
-          action: 'syncAll',
-          syncPhotos: true,
-          ownerSignature,
-          items: itemsPayload,
-          history: historyPayload,
-          surat: suratPayload
+enqueueCloudSync({
+  action: 'syncAll',
+  syncPhotos: false,
+  ownerSignature,
+  items: itemsPayload,
+  history: historyPayload,
+  surat: suratPayload
         });
       }, delayMs);
     }
