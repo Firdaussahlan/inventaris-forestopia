@@ -1557,39 +1557,62 @@
     }
 
     async function postCloudAction(payload) {
-      if (!API_URL || API_URL.includes('ISI_')) throw new Error('API_URL belum dikonfigurasi');
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return await res.json();
+  if (!API_URL || API_URL.includes('ISI_')) throw new Error('API_URL belum dikonfigurasi');
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 25000); // 25 detik timeout
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const text = await res.text();
+    try {
+      return JSON.parse(text);
+    } catch (e) {
+      throw new Error('Respon server bukan JSON valid');
     }
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
 
-    function enqueueCloudSync(payload) {
-      if (!API_URL || API_URL.includes('ISI_')) return;
-      updateCloudBadge('sync', 'Menyimpan...');
-      cloudSyncQueue = cloudSyncQueue.then(async () => {
-        try {
-          isSyncingCloud = true;
-          const data = await postCloudAction(payload);
-          if (data && data.status === 'ok') {
-            lastCloudSyncAt = Date.now();
-            updateCloudBadge('ok', 'Online');
-          } else {
-            updateCloudBadge('err', 'Gagal Simpan');
-            showToast(data?.message || 'Gagal menyimpan ke Google Sheets.', 'error');
-          }
-        } catch (err) {
-          console.warn('Cloud sync error:', err);
-          updateCloudBadge('err', 'Koneksi Putus');
-          showToast('Koneksi ke server gagal. Periksa internet lalu coba lagi.', 'error');
-        } finally {
-          isSyncingCloud = false;
-        }
-      });
+function enqueueCloudSync(payload) {
+  if (!API_URL || API_URL.includes('ISI_')) return;
+  updateCloudBadge('sync', 'Menyimpan...');
+  window.__forestopiaSaving = true;
+  cloudSyncQueue = cloudSyncQueue.then(async () => {
+    try {
+      isSyncingCloud = true;
+      window.__forestopiaSaving = true;
+      const data = await postCloudAction(payload);
+      if (data && data.status === 'ok') {
+        lastCloudSyncAt = Date.now();
+        window.__forestopiaLastSaveAt = Date.now();
+        updateCloudBadge('ok', 'Online');
+      } else {
+        updateCloudBadge('err', 'Gagal Simpan');
+        showToast(data?.message || 'Gagal menyimpan ke Google Sheets.', 'error');
+      }
+    } catch (err) {
+      console.warn('Cloud sync error:', err);
+      const isTimeout = err && err.name === 'AbortError';
+      updateCloudBadge('err', isTimeout ? 'Timeout' : 'Koneksi Putus');
+      showToast(
+        isTimeout
+          ? 'Server terlalu lama merespons (payload terlalu besar / timeout).'
+          : 'Koneksi ke server gagal. Periksa internet lalu coba lagi.',
+        'error'
+      );
+    } finally {
+      isSyncingCloud = false;
+      window.__forestopiaSaving = false;
+      window.__forestopiaLastSaveAt = Date.now();
     }
+  });
+}
 
     function normalizePhotoUrl(val) {
       if (!val) return '';
@@ -1617,21 +1640,21 @@
       return { itemsPayload, historyPayload, suratPayload, ownerSignature: savedOwnerSig };
     }
 
-    function scheduleFullCloudSync(delayMs = 250) {
-      if (!API_URL || API_URL.includes('ISI_')) return;
-      clearTimeout(cloudSyncTimer);
-      cloudSyncTimer = setTimeout(() => {
-        const { itemsPayload, historyPayload, suratPayload, ownerSignature } = buildPhotoSyncPayload();
-        enqueueCloudSync({
-          action: 'syncAll',
-          syncPhotos: true,
-          ownerSignature,
-          items: itemsPayload,
-          history: historyPayload,
-          surat: suratPayload
-        });
-      }, delayMs);
-    }
+   function scheduleFullCloudSync(delayMs = 250) {
+  if (!API_URL || API_URL.includes('ISI_')) return;
+  clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = setTimeout(() => {
+    const { itemsPayload, historyPayload, suratPayload, ownerSignature } = buildPhotoSyncPayload();
+    enqueueCloudSync({
+      action: 'syncAll',
+      syncPhotos: true,
+      ownerSignature,
+      items: itemsPayload,
+      history: historyPayload,
+      surat: suratPayload
+    });
+  }, delayMs);
+}
 
     async function pullFromCloud(silent = false, showOverlay = false) {
       if (!API_URL || API_URL.includes('ISI_')) return;
