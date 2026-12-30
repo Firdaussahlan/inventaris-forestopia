@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1b4332">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Forestopia">
-<link rel="apple-touch-icon" href="icons/icon-192.png?v=2">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1b4332">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Forestopia">
+  <link rel="apple-touch-icon" href="icons/icon-192.png?v=2">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Inventaris Forestopia</title>
@@ -1460,7 +1460,7 @@
   </nav>
 
   <!-- MODAL KHUSUS OWNER: ACC / REVISI / TOLAK SURAT -->
-  <div id="owner-approval-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
+  <div id="owner-approval-modal" onclick="if(event.target===this) closeOwnerApprovalModal()" class="hidden fixed inset-0 z-[88] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4 modal-backdrop">
     <div class="modal-panel bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
       <div class="px-5 py-4 bg-gradient-to-r from-forest to-forestMid text-white flex items-center justify-between gap-3">
         <div>
@@ -1515,7 +1515,7 @@
     </div>
   </div>
 
-<script>
+  <script>
     // === FULL ONLINE WEBAPP MODE (GOOGLE APPS SCRIPT) ===
     const API_URL = 'https://script.google.com/macros/s/AKfycbzNvV28nLnJ_pqKgwvOR4N16N0y2XG0EN7yLbbAc4t9gUadW9O1hinxUA18JrOZ_Ww/exec';
     let cloudSyncQueue = Promise.resolve();
@@ -1557,62 +1557,62 @@
     }
 
     async function postCloudAction(payload) {
-  if (!API_URL || API_URL.includes('ISI_')) throw new Error('API_URL belum dikonfigurasi');
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 25000); // 25 detik timeout
-  try {
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload),
-      signal: controller.signal
-    });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const text = await res.text();
-    try {
-      return JSON.parse(text);
-    } catch (e) {
-      throw new Error('Respon server bukan JSON valid');
-    }
-  } finally {
-    clearTimeout(timeoutId);
-  }
-}
-
-function enqueueCloudSync(payload) {
-  if (!API_URL || API_URL.includes('ISI_')) return;
-  updateCloudBadge('sync', 'Menyimpan...');
-  window.__forestopiaSaving = true;
-  cloudSyncQueue = cloudSyncQueue.then(async () => {
-    try {
-      isSyncingCloud = true;
-      window.__forestopiaSaving = true;
-      const data = await postCloudAction(payload);
-      if (data && data.status === 'ok') {
-        lastCloudSyncAt = Date.now();
-        window.__forestopiaLastSaveAt = Date.now();
-        updateCloudBadge('ok', 'Online');
-      } else {
-        updateCloudBadge('err', 'Gagal Simpan');
-        showToast(data?.message || 'Gagal menyimpan ke Google Sheets.', 'error');
+      if (!API_URL || API_URL.includes('ISI_')) throw new Error('API_URL belum dikonfigurasi');
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 25000);
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        try {
+          return JSON.parse(text);
+        } catch (e) {
+          throw new Error('Respon server bukan JSON valid');
+        }
+      } finally {
+        clearTimeout(timeoutId);
       }
-    } catch (err) {
-      console.warn('Cloud sync error:', err);
-      const isTimeout = err && err.name === 'AbortError';
-      updateCloudBadge('err', isTimeout ? 'Timeout' : 'Koneksi Putus');
-      showToast(
-        isTimeout
-          ? 'Server terlalu lama merespons (payload terlalu besar / timeout).'
-          : 'Koneksi ke server gagal. Periksa internet lalu coba lagi.',
-        'error'
-      );
-    } finally {
-      isSyncingCloud = false;
-      window.__forestopiaSaving = false;
-      window.__forestopiaLastSaveAt = Date.now();
     }
-  });
-}
+
+    function enqueueCloudSync(payload) {
+      if (!API_URL || API_URL.includes('ISI_')) return;
+      updateCloudBadge('sync', 'Menyimpan...');
+      window.__forestopiaSaving = true;
+      cloudSyncQueue = cloudSyncQueue.then(async () => {
+        try {
+          isSyncingCloud = true;
+          window.__forestopiaSaving = true;
+          const data = await postCloudAction(payload);
+          if (data && data.status === 'ok') {
+            lastCloudSyncAt = Date.now();
+            window.__forestopiaLastSaveAt = Date.now();
+            updateCloudBadge('ok', 'Online');
+          } else {
+            updateCloudBadge('err', 'Gagal Simpan');
+            showToast(data?.message || 'Gagal menyimpan ke Google Sheets.', 'error');
+          }
+        } catch (err) {
+          console.warn('Cloud sync error:', err);
+          const isTimeout = err && err.name === 'AbortError';
+          updateCloudBadge('err', isTimeout ? 'Timeout' : 'Koneksi Putus');
+          showToast(
+            isTimeout
+              ? 'Server terlalu lama merespons (payload terlalu besar / timeout).'
+              : 'Koneksi ke server gagal. Periksa internet lalu coba lagi.',
+            'error'
+          );
+        } finally {
+          isSyncingCloud = false;
+          window.__forestopiaSaving = false;
+          window.__forestopiaLastSaveAt = Date.now();
+        }
+      });
+    }
 
     function normalizePhotoUrl(val) {
       if (!val) return '';
@@ -1635,26 +1635,26 @@ function enqueueCloudSync(payload) {
       }));
       const suratPayload = suratList.map(s => ({
         ...s,
-        ownerSignature: normalizePhotoUrl(s.ownerSignature) || savedOwnerSig
+        ownerSignature: normalizePhotoUrl(s.ownerSignature) || (String(s.ownerStatus || '').toUpperCase() === 'ACC' ? savedOwnerSig : '')
       }));
       return { itemsPayload, historyPayload, suratPayload, ownerSignature: savedOwnerSig };
     }
 
-   function scheduleFullCloudSync(delayMs = 250) {
-  if (!API_URL || API_URL.includes('ISI_')) return;
-  clearTimeout(cloudSyncTimer);
-  cloudSyncTimer = setTimeout(() => {
-    const { itemsPayload, historyPayload, suratPayload, ownerSignature } = buildPhotoSyncPayload();
-    enqueueCloudSync({
-      action: 'syncAll',
-      syncPhotos: true,
-      ownerSignature,
-      items: itemsPayload,
-      history: historyPayload,
-      surat: suratPayload
-    });
-  }, delayMs);
-}
+    function scheduleFullCloudSync(delayMs = 250) {
+      if (!API_URL || API_URL.includes('ISI_')) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => {
+        const { itemsPayload, historyPayload, suratPayload, ownerSignature } = buildPhotoSyncPayload();
+        enqueueCloudSync({
+          action: 'syncAll',
+          syncPhotos: true,
+          ownerSignature,
+          items: itemsPayload,
+          history: historyPayload,
+          surat: suratPayload
+        });
+      }, delayMs);
+    }
 
     async function pullFromCloud(silent = false, showOverlay = false) {
       if (!API_URL || API_URL.includes('ISI_')) return;
@@ -1686,7 +1686,7 @@ function enqueueCloudSync(payload) {
         });
         suratList = cloudSurat.map(r => {
           const row = normalizeSheetRow(r, ['qty', 'totalNum', 'months']);
-          row.ownerSignature = normalizePhotoUrl(row.ownerSignature) || cloudOwnerSig || normalizePhotoUrl(localStorage.getItem(STORAGE_OWNER_SIG) || '');
+          row.ownerSignature = normalizePhotoUrl(row.ownerSignature) || (String(row.ownerStatus || '').toUpperCase() === 'ACC' ? (cloudOwnerSig || normalizePhotoUrl(localStorage.getItem(STORAGE_OWNER_SIG) || '')) : '');
           return row;
         });
 
@@ -2949,7 +2949,6 @@ function enqueueCloudSync(payload) {
       const item = items.find(i => i.id === tx.itemId);
       const qty = Number(tx.qty) || 0;
 
-      // Rollback stok sesuai jenis transaksi
       if (item) {
         if (tx.type === 'MASUK') {
           if (item.stokBaik - qty < 0) {
@@ -3541,26 +3540,22 @@ function enqueueCloudSync(payload) {
         document.getElementById('edit-fpb-item').value = s.item || '';
         document.getElementById('edit-fpb-qty').value = s.qty || 1;
         document.getElementById('edit-fpb-unit').value = s.unit || 'Unit';
-        document.getElementById('edit-surat-reason-label').textContent = 'Alasan / Kebutuhan *';
       } else if (s.type === 'FPH') {
         document.getElementById('edit-fph-nik').value = (s.nik && s.nik !== '-') ? s.nik : '';
         document.getElementById('edit-fph-role').value = s.role || '';
         document.getElementById('edit-fph-join-date').value = (s.joinDate && s.joinDate !== '-') ? formatShortDate(s.joinDate) : '';
         document.getElementById('edit-fph-phone').value = (s.phone && s.phone !== '-') ? s.phone : '';
         document.getElementById('edit-fph-address').value = (s.address && s.address !== '-') ? s.address : '';
-        const amtNum = Number(s.totalNum) || parseInt(String(s.amount || '0').replace(/\D/g, ''), 10) || 0;
-        document.getElementById('edit-fph-amount').value = amtNum ? formatNumId(amtNum) : '';
+        document.getElementById('edit-fph-amount').value = s.amount || formatNumId(s.totalNum || 0);
         document.getElementById('edit-fph-months').value = String(s.months || 1);
         document.getElementById('edit-fph-method').value = s.method || 'Potong gaji';
         document.getElementById('edit-fph-due').value = (s.due && s.due !== '-') ? formatShortDate(s.due) : '';
-        document.getElementById('edit-surat-reason-label').textContent = 'Keperluan *';
       } else if (s.type === 'FCT') {
         document.getElementById('edit-fct-role').value = s.role || '';
         document.getElementById('edit-fct-type').value = s.leaveType || 'Cuti Tahunan';
         document.getElementById('edit-fct-start').value = formatShortDate(s.start) || getTodayISO();
         document.getElementById('edit-fct-end').value = formatShortDate(s.end) || getTodayISO();
         document.getElementById('edit-fct-backup').value = (s.backup && s.backup !== '-') ? s.backup : '';
-        document.getElementById('edit-surat-reason-label').textContent = 'Alasan Cuti / Izin *';
       }
       showModalAnimated('edit-surat-modal');
     }
@@ -3574,6 +3569,7 @@ function enqueueCloudSync(payload) {
       e.preventDefault();
       const s = suratList.find(x => x.id === activeEditSuratId);
       if (!s) return;
+
       s.date = document.getElementById('edit-surat-date').value || s.date;
       s.name = document.getElementById('edit-surat-name').value.trim();
       s.reason = document.getElementById('edit-surat-reason').value.trim();
@@ -3595,8 +3591,8 @@ function enqueueCloudSync(payload) {
         const months = Math.max(1, parseInt(document.getElementById('edit-fph-months').value, 10) || 1);
         const monthlyNum = totalNum > 0 ? Math.ceil(totalNum / months) : 0;
         const method = document.getElementById('edit-fph-method').value || 'Potong gaji';
-        s.amount = formatNumId(totalNum);
         s.totalNum = totalNum;
+        s.amount = formatNumId(totalNum);
         s.months = months;
         s.monthly = formatNumId(monthlyNum);
         s.method = method;
@@ -3618,144 +3614,147 @@ function enqueueCloudSync(payload) {
       saveSuratData();
       renderSuratList();
       closeEditSuratModal();
-      showToast('Perubahan surat tersimpan.', 'success');
+      showToast('Data surat berhasil diperbarui.', 'success');
     }
 
-    // === PERSetujuan KHUSUS OWNER (ACC / REVISI / TOLAK) ===
-    const OWNER_PASSWORD = 'sherita912';
-    const STORAGE_OWNER_SIG = 'forestopia_owner_sig';
+    // === FITUR PERSETUJUAN KHUSUS OWNER (IBU SHERITA) ===
+    const OWNER_PASSWORD = 'admin';
+    const STORAGE_OWNER_SIG = 'forestopia_owner_sig_v1';
     let activeOwnerSuratId = null;
-    let ownerSigHasDrawn = false;
-    let ownerSigInitialized = false;
-
-    function getOwnerSigData() {
-      const s = suratList.find(x => x.id === activeOwnerSuratId);
-      const fromSurat = normalizePhotoUrl(s?.ownerSignature || '');
-      if (fromSurat) return fromSurat;
-      return normalizePhotoUrl(localStorage.getItem(STORAGE_OWNER_SIG) || '');
-    }
+    let ownerSigCanvas = null;
+    let ownerSigCtx = null;
+    let ownerSigDrawing = false;
+    let ownerSigHasStroke = false;
 
     function initOwnerSigCanvas() {
-      const canvas = document.getElementById('owner-sig-canvas');
-      if (!canvas || ownerSigInitialized) return;
-      ownerSigInitialized = true;
-      const ctx = canvas.getContext('2d');
-      ctx.lineWidth = 2.6;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = '#0f172a';
+      ownerSigCanvas = document.getElementById('owner-sig-canvas');
+      if (!ownerSigCanvas) return;
+      ownerSigCtx = ownerSigCanvas.getContext('2d');
+      ownerSigCtx.lineWidth = 2.6;
+      ownerSigCtx.lineCap = 'round';
+      ownerSigCtx.lineJoin = 'round';
+      ownerSigCtx.strokeStyle = '#0f172a';
+      if (ownerSigCanvas.dataset.bound === '1') return;
+      ownerSigCanvas.dataset.bound = '1';
 
-      let drawing = false;
-      let lastX = 0;
-      let lastY = 0;
+      const getPos = (e) => {
+        const rect = ownerSigCanvas.getBoundingClientRect();
+        const pt = e.touches && e.touches[0] ? e.touches[0] : e;
+        return {
+          x: (pt.clientX - rect.left) * (ownerSigCanvas.width / rect.width),
+          y: (pt.clientY - rect.top) * (ownerSigCanvas.height / rect.height)
+        };
+      };
+      const startDraw = (e) => {
+        e.preventDefault();
+        ownerSigDrawing = true;
+        const p = getPos(e);
+        ownerSigCtx.beginPath();
+        ownerSigCtx.moveTo(p.x, p.y);
+      };
+      const moveDraw = (e) => {
+        if (!ownerSigDrawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ownerSigCtx.lineTo(p.x, p.y);
+        ownerSigCtx.stroke();
+        if (!ownerSigHasStroke) {
+          ownerSigHasStroke = true;
+          document.getElementById('owner-sig-hint')?.classList.add('hidden');
+        }
+      };
+      const endDraw = () => { ownerSigDrawing = false; };
 
-      function getPos(ev) {
-        const rect = canvas.getBoundingClientRect();
-        const clientX = ev.touches && ev.touches.length ? ev.touches[0].clientX : ev.clientX;
-        const clientY = ev.touches && ev.touches.length ? ev.touches[0].clientY : ev.clientY;
-        const scaleX = canvas.width / Math.max(1, rect.width);
-        const scaleY = canvas.height / Math.max(1, rect.height);
-        return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
-      }
-
-      function startDraw(ev) {
-        ev.preventDefault();
-        const p = getPos(ev);
-        drawing = true;
-        lastX = p.x;
-        lastY = p.y;
-        ownerSigHasDrawn = true;
-        document.getElementById('owner-sig-hint')?.classList.add('hidden');
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 1.3, 0, Math.PI * 2);
-        ctx.fillStyle = '#0f172a';
-        ctx.fill();
-      }
-
-      function moveDraw(ev) {
-        if (!drawing) return;
-        ev.preventDefault();
-        const p = getPos(ev);
-        ctx.beginPath();
-        ctx.moveTo(lastX, lastY);
-        ctx.lineTo(p.x, p.y);
-        ctx.stroke();
-        lastX = p.x;
-        lastY = p.y;
-      }
-
-      function endDraw() { drawing = false; }
-
-      canvas.addEventListener('pointerdown', startDraw, { passive: false });
-      canvas.addEventListener('pointermove', moveDraw, { passive: false });
-      window.addEventListener('pointerup', endDraw);
-      canvas.addEventListener('touchstart', startDraw, { passive: false });
-      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      ownerSigCanvas.addEventListener('mousedown', startDraw);
+      ownerSigCanvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+      ownerSigCanvas.addEventListener('touchstart', startDraw, { passive: false });
+      ownerSigCanvas.addEventListener('touchmove', moveDraw, { passive: false });
       window.addEventListener('touchend', endDraw);
     }
 
     function clearOwnerSigCanvas() {
-      const canvas = document.getElementById('owner-sig-canvas');
-      if (canvas) {
-        const ctx = canvas.getContext('2d');
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-      }
-      ownerSigHasDrawn = false;
+      initOwnerSigCanvas();
+      if (!ownerSigCanvas || !ownerSigCtx) return;
+      ownerSigCtx.clearRect(0, 0, ownerSigCanvas.width, ownerSigCanvas.height);
+      ownerSigHasStroke = false;
       document.getElementById('owner-sig-hint')?.classList.remove('hidden');
     }
 
-    function loadSavedOwnerSigIntoCanvas() {
-      initOwnerSigCanvas();
-      clearOwnerSigCanvas();
-      const saved = getOwnerSigData();
-      const noteEl = document.getElementById('owner-sig-saved-note');
-      if (!saved) {
-        noteEl?.classList.add('hidden');
-        return;
-      }
-      const canvas = document.getElementById('owner-sig-canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const img = new Image();
-      img.onload = () => {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        const ratio = Math.min(canvas.width / img.width, canvas.height / img.height);
-        const w = img.width * ratio;
-        const h = img.height * ratio;
-        ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
-        document.getElementById('owner-sig-hint')?.classList.add('hidden');
-        noteEl?.classList.remove('hidden');
-      };
-      img.src = saved;
+    function compressOwnerSigCanvas() {
+      if (!ownerSigCanvas) return '';
+      const out = document.createElement('canvas');
+      out.width = 240;
+      out.height = 80;
+      const octx = out.getContext('2d');
+      octx.clearRect(0, 0, out.width, out.height);
+      octx.drawImage(ownerSigCanvas, 0, 0, out.width, out.height);
+      return out.toDataURL('image/png');
     }
 
-    function getOwnerApprovalBadge(s) {
-      const st = String(s?.ownerStatus || '').toUpperCase();
-      if (st === 'ACC') return '<span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">ACC OWNER</span>';
-      if (st === 'REVISI') return '<span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200">REVISI OWNER</span>';
-      if (st === 'DITOLAK') return '<span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-200">DITOLAK OWNER</span>';
-      return '<span class="text-[9px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-500">MENUNGGU ACC</span>';
+    function getOwnerStatusMeta(status) {
+      const st = String(status || 'MENUNGGU').toUpperCase();
+      if (st === 'ACC') return { key: 'ACC', label: 'ACC', badgeCls: 'bg-emerald-100 text-emerald-800 border-emerald-300', boxBg: '#ecfdf5', boxBorder: '#16a34a', textColor: '#166534' };
+      if (st === 'REVISI') return { key: 'REVISI', label: 'REVISI', badgeCls: 'bg-amber-100 text-amber-800 border-amber-300', boxBg: '#fffbeb', boxBorder: '#d97706', textColor: '#92400e' };
+      if (st === 'DITOLAK') return { key: 'DITOLAK', label: 'DITOLAK', badgeCls: 'bg-rose-100 text-rose-800 border-rose-300', boxBg: '#fef2f2', boxBorder: '#dc2626', textColor: '#991b1b' };
+      return { key: 'MENUNGGU', label: 'Menunggu ACC', badgeCls: 'bg-slate-100 text-slate-600 border-slate-200', boxBg: '#f8fafc', boxBorder: '#94a3b8', textColor: '#475569' };
+    }
+
+    function selectOwnerDecision(dec) {
+      const valInput = document.getElementById('owner-decision-value');
+      if (valInput) valInput.value = dec;
+      const reqLabel = document.getElementById('owner-note-req');
+      if (reqLabel) {
+        reqLabel.textContent = dec === 'ACC' ? '(opsional untuk ACC)' : '(wajib diisi untuk Revisi / Tolak)';
+        reqLabel.className = dec === 'ACC' ? 'text-slate-400 font-normal' : 'text-rose-600 font-bold';
+      }
+      const sigWrap = document.getElementById('owner-sig-wrap');
+      if (sigWrap) sigWrap.classList.toggle('hidden', dec !== 'ACC');
+      const map = {
+        ACC: { id: 'owner-btn-acc', active: 'ring-2 ring-emerald-500 bg-emerald-600 text-white border-emerald-600', idle: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+        REVISI: { id: 'owner-btn-revisi', active: 'ring-2 ring-amber-500 bg-amber-500 text-white border-amber-500', idle: 'bg-amber-50 text-amber-800 border-amber-200' },
+        DITOLAK: { id: 'owner-btn-tolak', active: 'ring-2 ring-rose-500 bg-rose-600 text-white border-rose-600', idle: 'bg-rose-50 text-rose-800 border-rose-200' }
+      };
+      Object.entries(map).forEach(([k, cfg]) => {
+        const btn = document.getElementById(cfg.id);
+        if (btn) btn.className = `owner-dec-btn px-2 py-2.5 rounded-xl border text-xs font-extrabold transition ${k === dec ? cfg.active : cfg.idle}`;
+      });
     }
 
     function openOwnerApprovalModal(id) {
       const s = suratList.find(x => x.id === id);
       if (!s) return;
-      activeOwnerSuratId = s.id;
-      const typeLabel = s.type === 'FPB' ? 'Permintaan Barang' : s.type === 'FPH' ? 'Pengajuan Hutang' : 'Cuti Karyawan';
-      const extra = s.type === 'FPH' ? ` &bull; Rp ${escapeHtml(s.amount || '0')}` : s.type === 'FPB' ? ` &bull; ${escapeHtml(s.item || '')} (${s.qty})` : ` &bull; ${escapeHtml(s.days || '')}`;
-      document.getElementById('owner-approval-summary').innerHTML = `
-        <div class="font-extrabold text-forest">${escapeHtml(s.docNo)} &bull; ${typeLabel}</div>
-        <div class="text-slate-700 font-semibold">${escapeHtml(s.name)}${extra}</div>
-        <div class="text-slate-500 text-[11px]">${escapeHtml(s.reason || '-')}</div>
-      `;
-      document.getElementById('owner-note-input').value = s.ownerNote || '';
-      document.getElementById('owner-password-input').value = '';
+      activeOwnerSuratId = id;
+      const labelMap = { FPB: 'Permintaan Barang', FPH: 'Pengajuan Hutang', FCT: 'Cuti Karyawan' };
+      const sum = document.getElementById('owner-approval-summary');
+      const detail = s.type === 'FPB'
+        ? `${s.item} (${s.qty} ${s.unit})`
+        : s.type === 'FPH'
+          ? `Rp ${s.amount} • ${s.tenor || '-'}`
+          : `${s.leaveType} (${s.days})`;
+      if (sum) {
+        sum.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold text-forest">${escapeHtml(s.docNo)}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600">${escapeHtml(labelMap[s.type] || s.type)}</span>
+          </div>
+          <div class="font-bold text-slate-800">${escapeHtml(s.name)}</div>
+          <div class="text-slate-600">${escapeHtml(detail)}</div>
+          ${s.reason ? `<div class="text-slate-500 italic">Alasan: ${escapeHtml(s.reason)}</div>` : ''}
+        `;
+      }
+      const noteEl = document.getElementById('owner-note-input');
+      const pwEl = document.getElementById('owner-password-input');
       const errEl = document.getElementById('owner-error-msg');
-      errEl.classList.add('hidden');
-      errEl.textContent = '';
-      selectOwnerDecision(s.ownerStatus || 'ACC');
-      loadSavedOwnerSigIntoCanvas();
+      if (noteEl) noteEl.value = s.ownerNote || '';
+      if (pwEl) pwEl.value = '';
+      if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+      const savedSig = localStorage.getItem(STORAGE_OWNER_SIG) || '';
+      const savedNote = document.getElementById('owner-sig-saved-note');
+      if (savedNote) savedNote.classList.toggle('hidden', !savedSig && !s.ownerSignature);
+      selectOwnerDecision(['ACC', 'REVISI', 'DITOLAK'].includes(String(s.ownerStatus || '').toUpperCase()) ? String(s.ownerStatus).toUpperCase() : 'ACC');
       showModalAnimated('owner-approval-modal');
+      setTimeout(() => { clearOwnerSigCanvas(); }, 80);
     }
 
     function closeOwnerApprovalModal() {
@@ -3763,102 +3762,84 @@ function enqueueCloudSync(payload) {
       hideModalAnimated('owner-approval-modal');
     }
 
-    function selectOwnerDecision(decision) {
-      document.getElementById('owner-decision-value').value = decision;
-      const reqEl = document.getElementById('owner-note-req');
-      if (reqEl) {
-        reqEl.textContent = decision === 'ACC' ? '(opsional untuk ACC)' : '(disarankan / wajib diisi)';
-        reqEl.className = decision === 'ACC' ? 'text-slate-400 font-normal' : 'text-rose-600 font-bold';
-      }
-      const map = {
-        ACC: 'owner-btn-acc',
-        REVISI: 'owner-btn-revisi',
-        DITOLAK: 'owner-btn-tolak'
-      };
-      Object.entries(map).forEach(([k, btnId]) => {
-        const btn = document.getElementById(btnId);
-        if (!btn) return;
-        if (k === decision) {
-          btn.classList.add('ring-2', 'ring-offset-1', 'ring-slate-900', 'scale-[1.02]');
-        } else {
-          btn.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-900', 'scale-[1.02]');
-        }
-      });
-    }
-
     function submitOwnerApproval() {
       const s = suratList.find(x => x.id === activeOwnerSuratId);
       if (!s) return;
-      const pw = document.getElementById('owner-password-input').value;
+      const decision = document.getElementById('owner-decision-value')?.value || 'ACC';
+      const note = (document.getElementById('owner-note-input')?.value || '').trim();
+      const pw = (document.getElementById('owner-password-input')?.value || '').trim();
       const errEl = document.getElementById('owner-error-msg');
+
       if (pw !== OWNER_PASSWORD) {
-        errEl.textContent = 'Password owner salah. Akses ditolak.';
-        errEl.classList.remove('hidden');
+        if (errEl) { errEl.textContent = 'Password owner salah! Akses ditolak.'; errEl.classList.remove('hidden'); }
         return;
       }
-      const decision = document.getElementById('owner-decision-value').value || 'ACC';
-      const note = document.getElementById('owner-note-input').value.trim();
       if ((decision === 'REVISI' || decision === 'DITOLAK') && !note) {
-        errEl.textContent = `Mohon isi catatan alasan untuk keputusan ${decision}.`;
-        errEl.classList.remove('hidden');
+        if (errEl) { errEl.textContent = 'Mohon isi catatan / alasan untuk keputusan Revisi atau Tolak.'; errEl.classList.remove('hidden'); }
         return;
       }
-      const canvas = document.getElementById('owner-sig-canvas');
-      let sigData = getOwnerSigData();
-      if (ownerSigHasDrawn && canvas) {
-        sigData = canvas.toDataURL('image/png');
-        try { localStorage.setItem(STORAGE_OWNER_SIG, sigData); } catch (e) {}
+
+      if (decision === 'ACC') {
+        if (ownerSigHasStroke) {
+          const dataUrl = compressOwnerSigCanvas();
+          s.ownerSignature = dataUrl;
+          try { localStorage.setItem(STORAGE_OWNER_SIG, dataUrl); } catch (e) {}
+        } else {
+          const prevSig = s.ownerSignature || localStorage.getItem(STORAGE_OWNER_SIG) || '';
+          if (prevSig) s.ownerSignature = prevSig;
+        }
       }
+
       s.ownerStatus = decision;
       s.ownerNote = note;
-      s.ownerBy = 'Ibu Sherita (Owner)';
-      s.ownerAt = new Date().toISOString();
-      if (sigData) s.ownerSignature = sigData;
+      s.ownerBy = 'Ibu Sherita';
+      s.ownerAt = getTodayISO();
+
       saveSuratData();
       renderSuratList();
       closeOwnerApprovalModal();
-      showToast(`Keputusan Owner (${decision}) tersimpan.`, 'success');
-      openSuratDocModal(s.id);
+      showToast(`Keputusan Owner (${decision}) tersimpan untuk ${s.docNo}.`, 'success');
     }
 
     function renderSuratList() {
       const box = document.getElementById('surat-history-list');
       if (!box) return;
-      const list = suratList.filter(s => currentSuratFilter === 'SEMUA' ? true : s.type === currentSuratFilter);
-      if (!list.length) {
-        box.innerHTML = '<div class="md:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-400">Belum ada surat pada kategori ini.</div>';
+      const filtered = suratList.filter(s => currentSuratFilter === 'SEMUA' || s.type === currentSuratFilter);
+      if (!filtered.length) {
+        box.innerHTML = '<div class="md:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-400">Belum ada surat yang dibuat.</div>';
         return;
       }
-      const labelMap = { FPB: 'Permintaan Barang', FPH: 'Pengajuan Hutang', FCT: 'Cuti Karyawan' };
-      box.innerHTML = list.map(s => {
-        const sub = s.type === 'FPB'
-          ? `${escapeHtml(s.item)} (${s.qty} ${escapeHtml(s.unit)}) • ${escapeHtml(s.dept)}`
+      box.innerHTML = filtered.map(s => {
+        const labelMap = { FPB: 'Permintaan Barang', FPH: 'Pengajuan Hutang', FCT: 'Cuti Karyawan' };
+        const colorMap = { FPB: 'bg-forestSoft text-forest', FPH: 'bg-amber-50 text-amber-800 border border-amber-200', FCT: 'bg-sky-50 text-sky-800 border border-sky-200' };
+        const summary = s.type === 'FPB'
+          ? `${s.item} (${s.qty} ${s.unit})`
           : s.type === 'FPH'
-            ? `Rp ${escapeHtml(s.amount)} • Cicilan Rp ${escapeHtml(s.monthly || s.amount)}/bln (${escapeHtml(s.tenor)})`
-            : `${escapeHtml(s.leaveType)} • ${escapeHtml(s.days)} (${escapeHtml(formatShortDate(s.start))} s/d ${escapeHtml(formatShortDate(s.end))})`;
+            ? `Rp ${s.amount} • ${s.tenor}`
+            : `${s.leaveType} • ${s.days} (${formatShortDate(s.start)})`;
+        const ownerMeta = getOwnerStatusMeta(s.ownerStatus);
         const ownerNoteHtml = s.ownerNote
-          ? `<div class="text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1 truncate">Catatan Owner: ${escapeHtml(s.ownerNote)}</div>`
+          ? `<div class="mt-1 px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-[10px] text-slate-700"><span class="font-bold text-forest">Catatan Owner:</span> ${escapeHtml(s.ownerNote)}</div>`
           : '';
         return `
           <div onclick="openSuratDocModal('${escapeHtml(s.id)}')" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm hover:border-forest/40 cursor-pointer flex items-start justify-between gap-2.5 transition">
-            <div class="min-w-0 flex-1 space-y-0.5">
+            <div class="min-w-0 flex-1 space-y-1">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-forestSoft text-forest">${escapeHtml(labelMap[s.type] || s.type)}</span>
-                ${getOwnerApprovalBadge(s)}
-                <span class="text-[10px] font-bold text-slate-700">${escapeHtml(s.docNo)}</span>
-                <span class="text-[10px] text-slate-400">&bull; ${escapeHtml(formatShortDate(s.date))}</span>
+                <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md ${colorMap[s.type] || 'bg-slate-100'}">${escapeHtml(labelMap[s.type] || s.type)}</span>
+                <span class="text-[10px] font-bold text-forest">${escapeHtml(s.docNo)}</span>
+                <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-md border ${ownerMeta.badgeCls}">${escapeHtml(ownerMeta.label)}</span>
               </div>
-              <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(s.name)}</div>
-              <div class="text-[10px] text-slate-500 truncate">${sub}</div>
+              <div class="text-xs font-extrabold text-slate-800 truncate">${escapeHtml(s.name)}</div>
+              <div class="text-[10px] text-slate-500 truncate">${escapeHtml(summary)} &bull; ${escapeHtml(formatShortDate(s.date))}</div>
               ${ownerNoteHtml}
             </div>
-            <div class="flex flex-col items-end gap-1 shrink-0">
+            <div class="flex flex-col items-end gap-1.5 shrink-0">
+              <button type="button" onclick="event.stopPropagation(); openSuratDocModal('${escapeHtml(s.id)}')" class="text-[10px] font-bold text-white bg-forest hover:bg-forestMid px-2.5 py-1 rounded-lg">Lihat</button>
+              <button type="button" onclick="event.stopPropagation(); openOwnerApprovalModal('${escapeHtml(s.id)}')" class="text-[10px] font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-2 py-0.5 rounded-lg">ACC Owner</button>
               <div class="flex items-center gap-1">
-                <button type="button" onclick="event.stopPropagation(); openSuratDocModal('${escapeHtml(s.id)}')" class="text-[10px] font-bold text-white bg-forest hover:bg-forestMid px-2.5 py-1 rounded-lg">Surat</button>
-                <button type="button" onclick="event.stopPropagation(); openEditSuratModal('${escapeHtml(s.id)}')" class="text-[10px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 px-2 py-1 rounded-lg">Edit</button>
-                <button type="button" onclick="event.stopPropagation(); deleteSuratRecord('${escapeHtml(s.id)}')" class="text-[10px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-lg">Hapus</button>
+                <button type="button" onclick="event.stopPropagation(); openEditSuratModal('${escapeHtml(s.id)}')" class="text-[10px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 px-2 py-0.5 rounded-lg">Edit</button>
+                <button type="button" onclick="event.stopPropagation(); deleteSuratRecord('${escapeHtml(s.id)}')" class="text-[10px] font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-lg">Hapus</button>
               </div>
-              <button type="button" onclick="event.stopPropagation(); openOwnerApprovalModal('${escapeHtml(s.id)}')" class="text-[10px] font-extrabold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-2.5 py-1 rounded-lg">ACC / Catatan Owner</button>
             </div>
           </div>
         `;
@@ -3868,165 +3849,146 @@ function enqueueCloudSync(payload) {
     function openSuratDocModal(id) {
       const s = suratList.find(x => x.id === id);
       if (!s) return;
-      activeDocTxId = s.id;
+      activeDocTxId = null;
       const titleMap = {
         FPB: 'SURAT PERMINTAAN BARANG',
         FPH: 'SURAT PENGAJUAN HUTANG / KASBON',
         FCT: 'SURAT PERMOHONAN CUTI KARYAWAN'
       };
       const title = titleMap[s.type] || 'SURAT RESMI FORESTOPIA';
-      document.getElementById('doc-modal-title').textContent = title;
-      document.getElementById('doc-modal-subtitle').textContent = `No. ${s.docNo}`;
-
       let bodyHtml = '';
+
       if (s.type === 'FPB') {
         bodyHtml = `
-          <table style="width:100%;border-collapse:collapse;margin-bottom:14px;font-size:10px;">
-            <tr>
-              <td style="width:50%;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;"><b>Nama Pemohon:</b> ${escapeHtml(s.name)}</td>
-              <td style="width:50%;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;"><b>Departemen / Area:</b> ${escapeHtml(s.dept)} &bull; <b>Urgensi:</b> ${escapeHtml(s.urgency)}</td>
-            </tr>
+          <div class="pdf-section-title">Data Pemohon &amp; Permintaan</div>
+          <table class="pdf-data-table">
+            <tbody>
+              <tr><td style="width:32%;font-weight:bold;background:#f8fafc;">Nama Pemohon</td><td>${escapeHtml(s.name)}</td></tr>
+              <tr><td style="font-weight:bold;background:#f8fafc;">Departemen / Area</td><td>${escapeHtml(s.dept)}</td></tr>
+              <tr><td style="font-weight:bold;background:#f8fafc;">Tingkat Urgensi</td><td><b>${escapeHtml(s.urgency)}</b></td></tr>
+              <tr><td style="font-weight:bold;background:#f8fafc;">Barang yang Diminta</td><td><b>${escapeHtml(s.item)}</b></td></tr>
+              <tr><td style="font-weight:bold;background:#f8fafc;">Jumlah</td><td><b>${escapeHtml(s.qty)} ${escapeHtml(s.unit)}</b></td></tr>
+              <tr><td style="font-weight:bold;background:#f8fafc;">Alasan / Kebutuhan</td><td>${escapeHtml(s.reason)}</td></tr>
+            </tbody>
           </table>
-          <div class="pdf-section-title">Rincian Barang Diminta</div>
-          <table class="pdf-data-table"><thead><tr><th style="width:8%;">No</th><th style="width:52%;">Nama Barang</th><th style="width:18%;">Qty</th><th style="width:22%;">Satuan</th></tr></thead>
-          <tbody><tr><td style="text-align:center;">1</td><td><b>${escapeHtml(s.item)}</b></td><td>${s.qty}</td><td>${escapeHtml(s.unit)}</td></tr></tbody></table>
-          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;padding:10px 12px;margin-bottom:18px;font-size:9.5px;"><b>Alasan / Kebutuhan:</b><br>${escapeHtml(s.reason)}</div>
         `;
       } else if (s.type === 'FPH') {
-        const totalNum = Number(s.totalNum) || parseInt(String(s.amount || '0').replace(/\D/g, ''), 10) || 0;
-        const months = Math.max(1, Number(s.months) || 1);
-        const monthlyStr = s.monthly || formatNumId(totalNum > 0 ? Math.ceil(totalNum / months) : 0);
-        const methodStr = s.method || 'Potong gaji';
+        const totalDisplay = s.amount || formatNumId(s.totalNum || 0);
+        const monthsDisplay = s.months || 1;
+        const monthlyDisplay = s.monthly || (s.totalNum ? formatNumId(Math.ceil(s.totalNum / monthsDisplay)) : '-');
+        const methodDisplay = s.method || 'Potong gaji';
         bodyHtml = `
-          <table style="width:100%;border-collapse:collapse;margin-bottom:12px;font-size:9.5px;">
-            <tr>
-              <td style="width:50%;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;vertical-align:top;">
-                <div style="font-size:8px;font-weight:bold;color:#64748b;text-transform:uppercase;margin-bottom:4px;">Data Karyawan</div>
-                <b>Nama:</b> ${escapeHtml(s.name)}<br>
-                <b>No. Rek Karyawan:</b> ${escapeHtml(s.nik || '-')}<br>
-                <b>Jabatan / Area:</b> ${escapeHtml(s.role)}<br>
-                <b>Mulai Bekerja:</b> ${escapeHtml(formatShortDate(s.joinDate) || '-')}<br>
-                <b>No. HP / WA:</b> ${escapeHtml(s.phone || '-')}<br>
-                <b>Alamat:</b> ${escapeHtml(s.address || '-')}
-              </td>
-              <td style="width:50%;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;vertical-align:top;">
-                <div style="font-size:8px;font-weight:bold;color:#64748b;text-transform:uppercase;margin-bottom:4px;">Rincian Pinjaman &amp; Cicilan</div>
-                <b>Total Pinjaman:</b> <span style="font-size:11px;font-weight:bold;color:#14532d;">Rp ${escapeHtml(s.amount)}</span><br>
-                <b>Lama Cicilan:</b> ${months} bulan<br>
-                <b>Cicilan / Bulan:</b> <b>Rp ${escapeHtml(monthlyStr)}</b><br>
-                <b>Metode Pengembalian:</b> ${escapeHtml(methodStr)}<br>
-                <b>Jatuh Tempo:</b> ${escapeHtml(formatShortDate(s.due) || '-')}
-              </td>
-            </tr>
+          <div class="pdf-section-title">A. Data Pribadi Karyawan</div>
+          <table class="pdf-data-table">
+            <tbody>
+              <tr><td style="width:34%;font-weight:bold;background:#f8fafc;">Nama Lengkap</td><td><b>${escapeHtml(s.name)}</b></td></tr>
+              <tr><td style="font-weight:bold;background:#f8fafc;">No. Rek Karyawan</td><td>${escapeHtml(s.nik || '-')}</td></tr>
+              <tr><td style="font-weight:bold;background:#f8fafc;">Jabatan / Area</td><td>${escapeHtml(s.role || '-')}</td></tr>
+              <tr><td style="font-weight:bold;background:#f8fafc;">Mulai Bekerja Sejak</td><td>${escapeHtml(formatShortDate(s.joinDate || '-'))}</td></tr>
+              <tr><td style="font-weight:bold;background:#f8fafc;">No. HP / WhatsApp</td><td>${escapeHtml(s.phone || '-')}</td></tr>
+              <tr><td style="font-weight:bold;background:#f8fafc;">Alamat Domisili</td><td>${escapeHtml(s.address || '-')}</td></tr>
+            </tbody>
           </table>
-          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;padding:10px 12px;margin-bottom:10px;font-size:9.5px;"><b>Keperluan:</b><br>${escapeHtml(s.reason)}</div>
-          <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:4px;padding:9px 12px;margin-bottom:14px;font-size:9px;color:#14532d;">
-            <b>Catatan Pembayaran:</b> Pembayaran melalui <b>Bank BCA 0063591995 a/n Tiffany Sherita Suparman</b> / pembayaran cash.
-          </div>
-          <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:4px;padding:8px 12px;margin-bottom:16px;font-size:8.8px;color:#78350f;">
-            <b>Pernyataan:</b> Saya menyatakan data di atas benar dan menyetujui pengembalian pinjaman sesuai skema cicilan yang disepakati.
+
+          <div class="pdf-section-title">B. Rincian Pinjaman &amp; Skema Cicilan</div>
+          <table class="pdf-data-table">
+            <tbody>
+              <tr><td style="width:34%;font-weight:bold;background:#f8fafc;">Total Pinjaman</td><td><b style="font-size:12px;color:#14532d;">Rp ${escapeHtml(totalDisplay)}</b></td></tr>
+              <tr><td style="font-weight:bold;background:#f8fafc;">Lama Cicilan</td><td><b>${escapeHtml(monthsDisplay)} Bulan</b></td></tr>
+              <tr><td style="font-weight:bold;background:#f8fafc;">Cicilan per Bulan</td><td><b style="color:#14532d;">Rp ${escapeHtml(monthlyDisplay)} / bulan</b></td></tr>
+              <tr><td style="font-weight:bold;background:#f8fafc;">Metode Pengembalian</td><td>${escapeHtml(methodDisplay)}</td></tr>
+              <tr><td style="font-weight:bold;background:#f8fafc;">Tanggal Jatuh Tempo / Mulai</td><td>${escapeHtml(formatShortDate(s.due || '-'))}</td></tr>
+              <tr><td style="font-weight:bold;background:#f8fafc;">Keperluan</td><td>${escapeHtml(s.reason)}</td></tr>
+            </tbody>
+          </table>
+
+          <div style="background:#f8fafc;border:1.5px solid #14532d;border-radius:6px;padding:10px 12px;margin-top:12px;font-size:10px;line-height:1.6;">
+            <div style="font-weight:bold;color:#14532d;margin-bottom:3px;text-transform:uppercase;font-size:9px;letter-spacing:0.4px;">C. Instruksi &amp; Catatan Pembayaran</div>
+            Pembayaran melalui <b>Bank BCA 0063591995 a/n Tiffany Sherita Suparman</b> / pembayaran cash.<br>
+            <span style="color:#475569;">Demikian surat pengajuan ini saya buat dengan sebenarnya dan bersedia memenuhi kewajiban pengembalian sesuai jadwal yang disepakati.</span>
           </div>
         `;
       } else {
         bodyHtml = `
-          <table style="width:100%;border-collapse:collapse;margin-bottom:14px;font-size:10px;">
-            <tr>
-              <td style="width:50%;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;"><b>Nama Karyawan:</b> ${escapeHtml(s.name)}<br><b>Jabatan:</b> ${escapeHtml(s.role)}</td>
-              <td style="width:50%;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;"><b>Jenis Cuti:</b> ${escapeHtml(s.leaveType)}<br><b>Pengganti:</b> ${escapeHtml(s.backup)}</td>
-            </tr>
+          <div class="pdf-section-title">Data Permohonan Cuti</div>
+          <table class="pdf-data-table">
+            <tbody>
+              <tr><td style="width:32%;font-weight:bold;background:#f8fafc;">Nama Karyawan</td><td><b>${escapeHtml(s.name)}</b></td></tr>
+              <tr><td style="font-weight:bold;background:#f8fafc;">Jabatan / Area</td><td>${escapeHtml(s.role)}</td></tr>
+              <tr><td style="font-weight:bold;background:#f8fafc;">Jenis Cuti / Izin</td><td><b>${escapeHtml(s.leaveType)}</b></td></tr>
+              <tr><td style="font-weight:bold;background:#f8fafc;">Periode</td><td>${escapeHtml(formatShortDate(s.start))} s/d ${escapeHtml(formatShortDate(s.end))} (<b>${escapeHtml(s.days)}</b>)</td></tr>
+              <tr><td style="font-weight:bold;background:#f8fafc;">Pengganti / Backup</td><td>${escapeHtml(s.backup || '-')}</td></tr>
+              <tr><td style="font-weight:bold;background:#f8fafc;">Alasan</td><td>${escapeHtml(s.reason)}</td></tr>
+            </tbody>
           </table>
-          <div class="pdf-section-title">Periode Cuti / Izin</div>
-          <table class="pdf-data-table"><thead><tr><th>Tanggal Mulai</th><th>Tanggal Selesai</th><th>Total Hari</th></tr></thead>
-          <tbody><tr><td>${escapeHtml(formatShortDate(s.start))}</td><td>${escapeHtml(formatShortDate(s.end))}</td><td><b>${escapeHtml(s.days)}</b></td></tr></tbody></table>
-          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;padding:10px 12px;margin-bottom:18px;font-size:9.5px;"><b>Alasan Cuti / Izin:</b><br>${escapeHtml(s.reason)}</div>
         `;
       }
 
-      const ownerStatus = String(s.ownerStatus || '').toUpperCase();
-      const ownerColorMap = {
-        ACC: { bg: '#f0fdf4', border: '#16a34a', text: '#14532d', label: 'DISETUJUI (ACC)' },
-        REVISI: { bg: '#fffbeb', border: '#d97706', text: '#92400e', label: 'PERLU REVISI' },
-        DITOLAK: { bg: '#fef2f2', border: '#dc2626', text: '#991b1b', label: 'DITOLAK' }
-      };
-      const stCfg = ownerColorMap[ownerStatus] || { bg: '#f8fafc', border: '#94a3b8', text: '#475569', label: 'MENUNGGU PERSETUJUAN' };
-      const ownerBoxHtml = `
-        <div style="background:${stCfg.bg};border:1.5px solid ${stCfg.border};border-radius:6px;padding:10px 12px;margin-bottom:16px;font-size:9.5px;color:${stCfg.text};">
-          <div style="font-weight:800;font-size:10.5px;letter-spacing:0.4px;">STATUS PERSETUJUAN OWNER: ${stCfg.label}</div>
-          ${s.ownerNote ? `<div style="margin-top:4px;color:#1e293b;"><b>Catatan Owner:</b> ${escapeHtml(s.ownerNote)}</div>` : ''}
-          ${s.ownerAt ? `<div style="margin-top:3px;font-size:8.5px;opacity:0.85;">Diproses oleh: <b>${escapeHtml(s.ownerBy || 'Owner')}</b> &bull; ${escapeHtml(formatShortDate(s.ownerAt))}</div>` : ''}
+      document.getElementById('doc-modal-title').textContent = title;
+      document.getElementById('doc-modal-subtitle').textContent = `No. ${s.docNo}`;
+      const ownerMeta = getOwnerStatusMeta(s.ownerStatus);
+      const ownerBoxHtml = (s.ownerStatus && s.ownerStatus !== 'MENUNGGU') ? `
+        <div style="margin-top:12px;background:${ownerMeta.boxBg};border:1.5px solid ${ownerMeta.boxBorder};border-radius:6px;padding:9px 12px;font-size:10px;line-height:1.55;">
+          <div style="font-weight:bold;color:${ownerMeta.textColor};text-transform:uppercase;font-size:9px;letter-spacing:0.4px;margin-bottom:2px;">
+            Keputusan Owner: ${escapeHtml(ownerMeta.label)} ${s.ownerAt ? `(${escapeHtml(formatShortDate(s.ownerAt))})` : ''}
+          </div>
+          <div><b>Oleh:</b> ${escapeHtml(s.ownerBy || 'Ibu Sherita')}</div>
+          ${s.ownerNote ? `<div style="margin-top:2px;"><b>Catatan Owner:</b> ${escapeHtml(s.ownerNote)}</div>` : ''}
         </div>
-      `;
-
-      const ownerSigSrc = normalizePhotoUrl(s.ownerSignature || '') || normalizePhotoUrl(localStorage.getItem(STORAGE_OWNER_SIG) || '');
-      const ownerSigHtml = ownerStatus === 'ACC' && ownerSigSrc
-        ? `<img src="${escapeHtml(ownerSigSrc)}" alt="TTD Owner" class="pdf-sign-img" />`
-        : '';
-
+      ` : '';
+      const ownerSigImg = s.ownerSignature ? `<img src="${escapeHtml(s.ownerSignature)}" alt="TTD Ibu Sherita" class="pdf-sign-img" />` : '';
       document.getElementById('doc-printable-area').innerHTML = `
         <table class="pdf-header-table"><tr>
           <td>
-            <div class="pdf-kicker">FORESTOPIA MANAGEMENT</div>
+            <div class="pdf-kicker">FORESTOPIA ADMINISTRATION</div>
             <div class="pdf-title">${escapeHtml(title)}</div>
-            <div class="pdf-subtitle">Villa Forestopia &bull; Administrasi &amp; Operasional</div>
+            <div class="pdf-subtitle">Villa Forestopia &bull; Dokumen Internal Resmi</div>
           </td>
           <td class="pdf-meta-cell">No. Surat: <b>${escapeHtml(s.docNo)}</b><br>Tanggal: <b>${escapeHtml(formatShortDate(s.date))}</b></td>
         </tr></table>
         ${bodyHtml}
         ${ownerBoxHtml}
         <table class="pdf-sign-table"><tr>
-          <td>Pemohon,<div class="pdf-sign-space"></div><div class="pdf-sign-line">${escapeHtml(s.name)}</div></td>
-          <td>Diperiksa,<div class="pdf-sign-space"></div><div class="pdf-sign-line">Supervisor / HR</div></td>
-          <td>Mengetahui,<div class="pdf-sign-space">${ownerSigHtml}</div><div class="pdf-sign-line">${escapeHtml(ownerStatus === 'ACC' ? 'Ibu Sherita (Owner)' : 'Manager / Owner')}</div></td>
+          <td>Diajukan Oleh,<div class="pdf-sign-space"></div><div class="pdf-sign-line">${escapeHtml(s.name)}</div></td>
+          <td>Diperiksa,<div class="pdf-sign-space"></div><div class="pdf-sign-line">SPV / Admin</div></td>
+          <td>Menyetujui,<div class="pdf-sign-space">${ownerSigImg}</div><div class="pdf-sign-line">Owner (Ibu Sherita)</div></td>
         </tr></table>
-        <div class="pdf-footer-note">Dokumen resmi Sistem Forestopia &bull; ${escapeHtml(s.docNo)}</div>
+        <div class="pdf-footer-note">Dokumen ini dibuat otomatis oleh Sistem Inventaris Forestopia &bull; ${escapeHtml(s.docNo)}</div>
       `;
       showModalAnimated('doc-modal');
     }
 
-  function hasOpenModal() {
-      return Boolean(document.querySelector('.modal-backdrop.is-open'));
-    }
-
-    function isInputTabActive() {
-      const tabInput = document.getElementById('tab-input');
-      return Boolean(tabInput && !tabInput.classList.contains('hidden'));
-    }  
-  document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      loadSuratData();
       const today = getTodayISO();
-      ['tx-date', 'quick-date', 'damage-date', 'repair-date', 'opname-date', 'new-item-date', 'fpb-date', 'fph-date', 'fct-date', 'fct-start', 'fct-end'].forEach(id => {
+      const txDateEl = document.getElementById('tx-date');
+      if (txDateEl) txDateEl.value = today;
+      const newDateEl = document.getElementById('new-item-date');
+      if (newDateEl) newDateEl.value = today;
+      ['fpb-date', 'fph-date', 'fct-date', 'fct-start', 'fct-end'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = today;
       });
-      loadData();
-      loadSuratData();
+      refreshTxDocNo();
+      refreshNewItemDocNo();
+      refreshSuratBadges();
+      calcKasbonPreview();
       updateKPIs();
       renderInventory();
       renderHistory();
       renderSuratList();
-      refreshSuratBadges();
-      calcKasbonPreview();
-      setFormTxType('MASUK');
-      refreshTxDocNo();
-      refreshNewItemDocNo();
+      populateItemSelect();
       updateAutoCodePreview();
+      setFormTxType('MASUK');
       pullFromCloud(true, true);
-let isSavingToCloud = false;
-let lastLocalSaveAt = 0;
 
-const CLOUD_POLL_MS = 60000;
-setInterval(() => {
-  const recentlySaved = Date.now() - (window.__forestopiaLastSaveAt || lastLocalSaveAt) < 15000;
-  if (
-    !isSyncingCloud &&
-    !isSavingToCloud &&
-    !window.__forestopiaSaving &&
-    !recentlySaved &&
-    document.visibilityState === 'visible' &&
-    !isInputTabActive()
-  ) {
-    pullFromCloud(true, false);
-  }
-}, CLOUD_POLL_MS);
+      setInterval(() => {
+        const recentlySaved = (Date.now() - (window.__forestopiaLastSaveAt || 0)) < 5000;
+        if (document.visibilityState === 'visible' && !isSyncingCloud && !window.__forestopiaSaving && !recentlySaved) {
+          pullFromCloud(true, false);
+        }
+      }, 20000);
     });
   </script>
 </body>
