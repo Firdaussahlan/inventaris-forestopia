@@ -3987,11 +3987,23 @@
       refreshNewItemDocNo();
       updateAutoCodePreview();
       pullFromCloud(true, true);
-      setInterval(() => {
-        if (!isSyncingCloud && document.visibilityState === 'visible' && !isInputTabActive() && !hasOpenModal()) {
-          pullFromCloud(true, false);
-        }
-      }, 10000);
+let isSavingToCloud = false;
+let lastLocalSaveAt = 0;
+
+const CLOUD_POLL_MS = 60000;
+setInterval(() => {
+  const recentlySaved = Date.now() - (window.__forestopiaLastSaveAt || lastLocalSaveAt) < 15000;
+  if (
+    !isSyncingCloud &&
+    !isSavingToCloud &&
+    !window.__forestopiaSaving &&
+    !recentlySaved &&
+    document.visibilityState === 'visible' &&
+    !isInputTabActive()
+  ) {
+    pullFromCloud(true, false);
+  }
+}, CLOUD_POLL_MS);
     });
   </script>
 </body>
